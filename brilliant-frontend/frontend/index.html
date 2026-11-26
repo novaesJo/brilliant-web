@@ -9,10 +9,57 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
-    <link rel="icon" href="frontend/assets/logo.png">
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<link rel="icon" type="image/png" href="assets/favicon.png">
 <body>
+
+    <!-- ========================================================
+         TELA DE LOGIN / CADASTRO (DARK MODE PREMIUM & PILL UI)
+         ======================================================== -->
+    <div id="auth-gate" class="auth-gate" style="display: none;">
+        <div class="auth-card">
+            <div class="auth-brand">
+                <img src="assets/favicon.png" alt="Logo Brilliant" class="auth-logo" onerror="this.style.display='none'">
+                <h1 class="auth-title">Brilliant</h1>
+                <p class="auth-subtitle" id="auth-subtitle">Acesse seu painel de gestão com privacidade e segurança.</p>
+            </div>
+
+            <div class="auth-tabs-pill">
+                <button type="button" class="auth-tab-btn active" id="auth-tab-login">Entrar</button>
+                <button type="button" class="auth-tab-btn" id="auth-tab-signup">Criar Conta</button>
+            </div>
+
+            <div id="auth-error-msg" class="auth-error-box" style="display: none;"></div>
+
+            <form id="auth-form" class="auth-form" novalidate>
+                <div class="auth-input-group" id="auth-name-group" style="display: none;">
+                    <label for="auth-fullname">Nome / Estabelecimento</label>
+                    <input type="text" id="auth-fullname" class="auth-input-pill" placeholder="Ex: Brilliant Sneaker Clean" autocomplete="name">
+                </div>
+
+                <div class="auth-input-group">
+                    <label for="auth-email">E-mail</label>
+                    <input type="email" id="auth-email" class="auth-input-pill" placeholder="voce@exemplo.com" required autocomplete="email">
+                </div>
+
+                <div class="auth-input-group">
+                    <label for="auth-password">Senha</label>
+                    <div class="auth-password-wrap">
+                        <input type="password" id="auth-password" class="auth-input-pill" placeholder="Mínimo 6 caracteres" required autocomplete="current-password">
+                        <button type="button" id="auth-toggle-pass" class="auth-pass-toggle" aria-label="Mostrar ou ocultar senha" title="Mostrar/Ocultar senha">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" id="auth-submit-btn" class="auth-btn-submit">Entrar no Sistema</button>
+            </form>
+        </div>
+    </div>
 
     <!-- ========================================================
          NAVBAR FLUTUANTE PREMIUM DARK MODE
@@ -53,11 +100,24 @@
                 </div>
             </nav>
 
-            <!-- Ação Rápida de Novo Pedido -->
+            <!-- Ação Rápida de Novo Pedido & Conta -->
             <div class="header-right-actions">
                 <span id="current-date-text" style="display: none;">--/--/----</span>
                 <button class="btn-new-order-pill" onclick="Orders.openNewOrderModal()">
                     + Novo Pedido
+                </button>
+                <button class="btn-user-pill" type="button" onclick="Auth.openProfileModal()" title="Perfil &amp; Chave PIX" aria-label="Perfil e Chave PIX">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </button>
+                <button class="btn-user-pill btn-logout-pill" type="button" onclick="Auth.logout()" title="Sair da conta" aria-label="Sair da conta">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
                 </button>
             </div>
         </div>
@@ -758,9 +818,46 @@
     </div>
 
     <!-- ========================================================
+         MODAL: PERFIL & CHAVE PIX DO USUÁRIO
+         ======================================================== -->
+    <div class="modal-overlay" id="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 class="modal-title" id="profile-modal-title">Perfil &amp; Chave PIX</h3>
+                <button type="button" class="modal-close-btn" onclick="Auth.closeProfileModal()" aria-label="Fechar modal">✕</button>
+            </div>
+            <form id="profile-modal-form">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label" for="profile-email-display">E-mail da Conta</label>
+                        <input type="email" id="profile-email-display" class="form-input" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="profile-fullname-input">Nome / Estabelecimento</label>
+                        <input type="text" id="profile-fullname-input" class="form-input" placeholder="Ex: Brilliant Sneaker Clean">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="profile-pix-key-input">Sua Chave PIX (usada nas mensagens do WhatsApp)</label>
+                        <input type="text" id="profile-pix-key-input" class="form-input" placeholder="CPF, Celular, E-mail ou Chave Aleatória">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="profile-pix-holder-input">Nome do Titular da Conta PIX</label>
+                        <input type="text" id="profile-pix-holder-input" class="form-input" placeholder="Nome completo do recebedor">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="Auth.closeProfileModal()">Cancelar</button>
+                    <button type="submit" class="btn-primary">Salvar Configurações</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================
          SCRIPTS
          ======================================================== -->
     <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
     <script src="js/dashboard.js"></script>
     <script src="js/clients.js"></script>
     <script src="js/orders.js"></script>
@@ -849,18 +946,16 @@
                 lastScrollY = currentScrollY <= 0 ? 0 : currentScrollY;
             }, { passive: true });
 
-            // Inicializar cada módulo de forma independente
-            if (window.Clients) {
-                try { await Clients.init(); } catch (e) { console.warn("Clients init:", e); }
-            }
-            if (window.Orders) {
-                try { await Orders.init(); } catch (e) { console.warn("Orders init:", e); }
-            }
-            if (window.Dashboard) {
-                try { await Dashboard.init(); } catch (e) { console.warn("Dashboard init:", e); }
-            }
-            if (window.Calendar) {
-                try { await Calendar.init(); } catch (e) { console.warn("Calendar init:", e); }
+            // Fechar modais ativos com a tecla Escape
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+                }
+            });
+
+            // Autenticação obrigatória antes de inicializar módulos
+            if (window.Auth) {
+                await Auth.init();
             }
         });
     </script>

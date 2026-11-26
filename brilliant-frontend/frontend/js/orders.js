@@ -143,8 +143,8 @@ const Orders = {
 
         const itemsHtml = order.items && order.items.length > 0 ? order.items.map((it, idx) => `
             <div class="item-row">
-                <span class="sneaker-tag">#${idx+1} ${it.brand}</span>
-                <span class="color-indicator ${it.color_type.toLowerCase()}">${it.color_type}</span>
+                <span class="sneaker-tag">#${idx+1} ${Utils.escapeHtml(it.brand)}</span>
+                <span class="color-indicator ${Utils.escapeHtml(it.color_type.toLowerCase())}">${Utils.escapeHtml(it.color_type)}</span>
             </div>
         `).join('') : '<span style="color: var(--text-muted);">Limpeza Padrão</span>';
 
@@ -153,11 +153,11 @@ const Orders = {
         card.innerHTML = `
             <div class="card-top">
                 <span class="order-id-badge">#${order.id}</span>
-                <span class="order-client-phone">${Utils.formatPhone(order.client_phone)}</span>
+                <span class="order-client-phone">${Utils.escapeHtml(Utils.formatPhone(order.client_phone))}</span>
             </div>
             <div>
-                <div class="order-client-name">${order.client_name}</div>
-                <div style="font-size: 0.76rem; color: var(--text-muted);">${Utils.formatDate(order.created_at)} • ${order.service_type}</div>
+                <div class="order-client-name">${Utils.escapeHtml(order.client_name)}</div>
+                <div style="font-size: 0.76rem; color: var(--text-muted);">${Utils.escapeHtml(Utils.formatDate(order.created_at))} • ${Utils.escapeHtml(order.service_type)}</div>
             </div>
             <div class="order-items-list">
                 ${itemsHtml}
@@ -708,7 +708,7 @@ const Orders = {
                                 </button>
                             </div>
                             <div class="photo-preview-collapsible" id="preview-before-${it.id}" style="display: none;">
-                                <img src="${it.before_image}" class="photo-preview-contained" alt="Foto Antes" onclick="window.open(this.src, '_blank')" title="Clique para abrir em tamanho original">
+                                <img src="${API.getPhotoUrl(it.before_image)}" class="photo-preview-contained" alt="Foto Antes" onclick="window.open(this.src, '_blank')" title="Clique para abrir em tamanho original">
                             </div>
                         ` : `
                             <label class="btn-photo-action-orange">
@@ -741,7 +741,7 @@ const Orders = {
                                 </button>
                             </div>
                             <div class="photo-preview-collapsible" id="preview-after-${it.id}" style="display: none;">
-                                <img src="${it.after_image}" class="photo-preview-contained" alt="Foto Depois" onclick="window.open(this.src, '_blank')" title="Clique para abrir em tamanho original">
+                                <img src="${API.getPhotoUrl(it.after_image)}" class="photo-preview-contained" alt="Foto Depois" onclick="window.open(this.src, '_blank')" title="Clique para abrir em tamanho original">
                             </div>
                         ` : `
                             <label class="btn-photo-action-green">
@@ -953,10 +953,9 @@ const Orders = {
         try {
             let prods = [];
             try {
-                const res = await fetch(`${API_BASE}/api/products`);
-                if (res.ok) prods = await res.json();
+                prods = await API.getProducts();
             } catch (e) {
-                console.warn("API de produtos offline, usando fallback:", e);
+                console.warn("API de produtos indisponível:", e);
             }
             if (!prods || prods.length === 0) {
                 const stored = localStorage.getItem('sneakerclean_custom_products');
@@ -1011,7 +1010,7 @@ const Orders = {
 
         container.innerHTML = prods.map(p => `
             <tr>
-                <td><strong>${p.name}</strong><br><small style="color: var(--text-muted);">${p.description || ''}</small></td>
+                <td><strong>${Utils.escapeHtml(p.name)}</strong><br><small style="color: var(--text-muted);">${Utils.escapeHtml(p.description || '')}</small></td>
                 <td><strong>${Utils.formatCurrency(p.price)}</strong></td>
                 <td>${p.promo_min_qty && p.promo_price ? `A partir de <strong>${p.promo_min_qty} un.</strong>: <strong>${Utils.formatCurrency(p.promo_price)}</strong> cada` : '<span style="color: var(--text-muted);">Sem promoção</span>'}</td>
                 <td>
@@ -1066,31 +1065,12 @@ const Orders = {
 
         try {
             if (idVal) {
-                // Atualizar produto existente
-                try {
-                    await fetch(`${API_BASE}/api/products/${idVal}`, {
-                        method: 'PUT',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                } catch (e) {}
+                const updated = await API.updateProduct(idVal, payload);
                 const idx = this.productsList.findIndex(p => p.id === parseInt(idVal));
-                if (idx >= 0) this.productsList[idx] = { ...this.productsList[idx], ...payload };
+                if (idx >= 0) this.productsList[idx] = updated;
             } else {
-                // Criar novo produto
-                let newId = Date.now();
-                try {
-                    const res = await fetch(`${API_BASE}/api/products`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                    if (res.ok) {
-                        const json = await res.json();
-                        newId = json.id;
-                    }
-                } catch (e) {}
-                this.productsList.push({ id: newId, ...payload });
+                const created = await API.createProduct(payload);
+                this.productsList.push(created);
             }
 
             localStorage.setItem('sneakerclean_custom_products', JSON.stringify(this.productsList));
@@ -1114,9 +1094,7 @@ const Orders = {
     async deleteProduct(id) {
         if (!confirm("Tem certeza que deseja excluir este produto?")) return;
         try {
-            try {
-                await fetch(`${API_BASE}/api/products/${id}`, { method: 'DELETE' });
-            } catch (e) {}
+            await API.deleteProduct(id);
             this.productsList = (this.productsList || []).filter(p => p.id !== id);
             localStorage.setItem('sneakerclean_custom_products', JSON.stringify(this.productsList));
             Utils.showToast("Produto excluído!");

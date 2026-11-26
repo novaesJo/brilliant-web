@@ -176,14 +176,14 @@ const Calendar = {
                 if (isCompletedToday) eventTag += '<span class="cal-badge ready">Pronto</span> ';
                 if (isDeliveredToday) eventTag += '<span class="cal-badge deliv">Entregue</span> ';
 
-                const itemsSummary = o.items ? o.items.map(i => `${i.brand} (${i.color_type})`).join(', ') : '-';
+                const itemsSummary = o.items ? o.items.map(i => `${Utils.escapeHtml(i.brand)} (${Utils.escapeHtml(i.color_type)})`).join(', ') : '-';
 
                 return `
                     <div style="background: var(--bg-main); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.85rem;">
                         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.4rem;">
                             <div>
                                 <span class="order-id-badge">#${o.id}</span>
-                                <strong>${o.client_name}</strong>
+                                <strong>${Utils.escapeHtml(o.client_name)}</strong>
                             </div>
                             <div>${eventTag}</div>
                         </div>
@@ -191,7 +191,7 @@ const Calendar = {
                             👟 ${itemsSummary} • <strong>${Utils.formatCurrency(o.total_price)}</strong>
                         </div>
                         <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem;">
-                            <span class="status-pill ${Dashboard.getStatusClass(o.status)}">${o.status}</span>
+                            <span class="status-pill ${Dashboard.getStatusClass(o.status)}">${Utils.escapeHtml(o.status)}</span>
                             <div style="display: flex; gap: 0.4rem;">
                                 <button class="btn-icon-subtle" title="Notificar WhatsApp" onclick="Orders.openWhatsAppModal(${o.id})">💬</button>
                                 <button class="btn-icon-subtle" title="Auditar Pedido" onclick="Orders.openAuditModal(${o.id})">✏️</button>

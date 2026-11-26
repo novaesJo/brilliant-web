@@ -119,7 +119,7 @@ const Dashboard = {
                 const isBranco = c.color_type === 'Branco';
                 return `
                     <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px dashed var(--border-subtle);">
-                        <span style="font-weight: 600; color: var(--text-primary);">Tênis ${c.color_type}</span>
+                        <span style="font-weight: 600; color: var(--text-primary);">Tênis ${Utils.escapeHtml(c.color_type)}</span>
                         <span style="color: ${isBranco ? '#FFFFFF' : 'var(--blue-light)'}; font-size: 0.85rem; font-weight: 700;">
                             ${c.count} par(es) (${pct}%)
                         </span>
@@ -132,7 +132,7 @@ const Dashboard = {
         if (brandsContainer && stats && stats.top_brands) {
             brandsContainer.innerHTML = stats.top_brands.map((b, idx) => `
                 <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.4rem 0;">
-                    <span style="font-size: 0.88rem; font-weight: 600;">${idx + 1}. ${b.brand}</span>
+                    <span style="font-size: 0.88rem; font-weight: 600;">${idx + 1}. ${Utils.escapeHtml(b.brand)}</span>
                     <strong style="color: var(--blue-marine); font-size: 0.88rem;">${b.count} un.</strong>
                 </div>
             `).join('');
@@ -151,14 +151,14 @@ const Dashboard = {
         tbody.innerHTML = recent.map(o => `
             <tr>
                 <td><strong>#${o.id}</strong></td>
-                <td><strong>${o.client_name}</strong></td>
+                <td><strong>${Utils.escapeHtml(o.client_name)}</strong></td>
                 <td>${o.pair_count} par(es)</td>
                 <td><strong>${Utils.formatCurrency(o.total_price)}</strong></td>
                 <td>
-                    <span class="badge-payment ${o.payment_status.toLowerCase()}">${o.payment_status}</span>
+                    <span class="badge-payment ${Utils.escapeHtml(o.payment_status.toLowerCase())}">${Utils.escapeHtml(o.payment_status)}</span>
                 </td>
                 <td>
-                    <span class="status-pill ${this.getStatusClass(o.status)}">${o.status}</span>
+                    <span class="status-pill ${this.getStatusClass(o.status)}">${Utils.escapeHtml(o.status)}</span>
                 </td>
             </tr>
         `).join('');

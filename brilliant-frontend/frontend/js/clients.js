@@ -78,12 +78,12 @@ const Clients = {
             <tr>
                 <td><strong>#${c.id}</strong></td>
                 <td>
-                    <div style="font-weight: 700; color: #eff6ff;">${c.name}</div>
-                    <div style="font-size: 0.78rem; color: var(--text-muted);">Desde ${Utils.formatDate(c.created_at)}</div>
+                    <div style="font-weight: 700; color: var(--text-contrast);">${Utils.escapeHtml(c.name)}</div>
+                    <div style="font-size: 0.78rem; color: var(--text-muted);">Desde ${Utils.escapeHtml(Utils.formatDate(c.created_at))}</div>
                 </td>
                 <td>
-                    <a href="https://wa.me/55${c.phone}" target="_blank" style="color: #25D366; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
-                        ${Utils.formatPhone(c.phone)}
+                    <a href="https://wa.me/55${encodeURIComponent(String(c.phone || '').replace(/\D/g, ''))}" target="_blank" rel="noopener noreferrer" style="color: #25D366; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+                        ${Utils.escapeHtml(Utils.formatPhone(c.phone))}
                     </a>
                 </td>
                 <td>
@@ -97,7 +97,7 @@ const Clients = {
                     <div style="display: flex; gap: 0.4rem;">
                         <button class="btn-icon-subtle" title="Ver Histórico Completo" onclick="Clients.viewDetails(${c.id})">🔍︎</button>
                         <button class="btn-icon-subtle" title="Editar Cliente" onclick="Clients.openEditModal(${c.id})">✎</button>
-                        <button class="btn-icon-subtle" title="Excluir Cliente" style="color: #EF4444;" onclick="Clients.confirmDelete(${c.id}, '${c.name.replace(/'/g, "\\'")}')">🗑️</button>
+                        <button class="btn-icon-subtle" title="Excluir Cliente" style="color: #EF4444;" onclick="Clients.confirmDelete(${c.id})">🗑️</button>
                     </div>
                 </td>
             </tr>
@@ -185,7 +185,9 @@ const Clients = {
         }
     },
 
-    async confirmDelete(id, name) {
+    async confirmDelete(id) {
+        const client = this.clientsList.find(c => c.id === id);
+        const name = client ? client.name : `#${id}`;
         if (!confirm(`Deseja realmente excluir o cliente "${name}"?\nIsso removerá também o histórico dos pedidos dele.`)) {
             return;
         }
