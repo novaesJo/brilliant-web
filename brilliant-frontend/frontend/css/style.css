@@ -1823,3 +1823,23 @@ body {
     border-color: rgba(239, 68, 68, 0.4);
     background: rgba(239, 68, 68, 0.14);
 }
+
+.badge-role {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.2rem 0.65rem;
+    border-radius: var(--radius-pill);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.badge-role.admin {
+    background: rgba(59, 130, 246, 0.22);
+    color: var(--blue-light);
+    border: 1px solid rgba(126, 182, 230, 0.35);
+}
+
+.badge-role.user {
+    background: rgba(148, 163, 184, 0.14);
+    color: var(--text-secondary);
+}

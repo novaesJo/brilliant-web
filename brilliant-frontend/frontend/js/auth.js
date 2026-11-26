@@ -167,9 +167,12 @@ const Auth = {
                 Utils.showToast('Bem-vindo ao Brilliant!');
             }
         } catch (err) {
-            const msg = err.message === 'Invalid login credentials'
-                ? 'E-mail ou senha incorretos.'
-                : (err.message || 'Não foi possível autenticar.');
+            let msg = err.message || 'Não foi possível autenticar.';
+            if (msg === 'Invalid login credentials') {
+                msg = 'E-mail ou senha incorretos.';
+            } else if (msg.toLowerCase().includes('email not confirmed')) {
+                msg = 'E-mail ainda não confirmado. Verifique sua caixa de entrada (ou spam) e clique no link de confirmação.';
+            }
             this.showError(msg);
         } finally {
             if (submitBtn) {
@@ -198,11 +201,23 @@ const Auth = {
     },
 
     async bootstrapAppModules() {
+        const adminTab = document.getElementById('nav-tab-admin');
+        try {
+            const profile = await API.getProfile();
+            this.profile = profile;
+            if (adminTab) {
+                adminTab.style.display = profile && profile.role === 'admin' ? '' : 'none';
+            }
+        } catch (e) {
+            if (adminTab) adminTab.style.display = 'none';
+        }
+
         if (this._modulesBootstrapped) {
             if (window.Dashboard) await Dashboard.loadMetrics();
             if (window.Clients) await Clients.loadClients();
             if (window.Orders) await Orders.loadOrders();
             if (window.Calendar) await Calendar.loadEvents();
+            if (this.profile?.role === 'admin' && window.Admin) await Admin.loadOverview();
             return;
         }
         this._modulesBootstrapped = true;
@@ -218,6 +233,9 @@ const Auth = {
         }
         if (window.Calendar) {
             try { await Calendar.init(); } catch (e) { console.warn('Calendar init:', e); }
+        }
+        if (this.profile?.role === 'admin' && window.Admin) {
+            try { await Admin.init(); } catch (e) { console.warn('Admin init:', e); }
         }
     },
 

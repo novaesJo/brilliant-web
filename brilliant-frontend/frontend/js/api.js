@@ -67,7 +67,7 @@ const API = {
     },
 
     // ----------------------------------------------------
-    // Perfil & Configurações PIX
+    // Perfil & Configurações PIX + Admin Geral
     // ----------------------------------------------------
     async getProfile() {
         return this._request('/api/profile');
@@ -78,6 +78,10 @@ const API = {
             method: 'PUT',
             body: JSON.stringify(data)
         });
+    },
+
+    async getAdminOverview() {
+        return this._request('/api/admin/overview');
     },
 
     // ----------------------------------------------------
