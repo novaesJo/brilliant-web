@@ -9,6 +9,7 @@ const Orders = {
     sneakerItemsInModal: [],
     currentOrderIdForPhotos: null,
     currentOrderIdForDeliveryPending: null,
+    currentOrderForPaymentToggle: null,
 
     ORDER_STAGES: [
         'Aguardando pagamento',
@@ -149,6 +150,7 @@ const Orders = {
         `).join('') : '<span style="color: var(--text-muted);">Limpeza Padrão</span>';
 
         const nextStage = this.getNextStage(order.status);
+        const prevStage = this.getPrevStage(order.status);
 
         card.innerHTML = `
             <div class="card-top">
@@ -175,16 +177,35 @@ const Orders = {
                 </button>
             </div>
             <div class="card-actions-row">
-                <button class="btn-whatsapp-action" title="Notificar via WhatsApp" onclick="Orders.openWhatsAppModal(${order.id})">
-                    WhatsApp
-                </button>
-                ${nextStage ? `
-                    <button class="btn-step-next" onclick="Orders.advanceStatus(${order.id}, '${order.status}', '${order.payment_status}')">
-                        Avançar ➔
+                ${prevStage ? `
+                    <button class="btn-step-back" title="Voltar para ${prevStage}" aria-label="Voltar para ${prevStage}" onclick="Orders.retreatStatus(${order.id}, '${order.status}')">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="19" y1="12" x2="5" y2="12"></line>
+                            <polyline points="12 19 5 12 12 5"></polyline>
+                        </svg>
                     </button>
                 ` : ''}
-                <button class="btn-edit-order" title="Auditoria & Histórico" onclick="Orders.openAuditModal(${order.id})">editar</button>
-                <button class="btn-delete-order-x" title="Excluir Pedido" onclick="Orders.confirmDeleteOrder(${order.id})">X</button>
+                <div class="card-actions-center">
+                    <button class="btn-whatsapp-icon" title="Notificar via WhatsApp" aria-label="Notificar via WhatsApp" onclick="Orders.openWhatsAppModal(${order.id})">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.531.078-1.203.109-1.938-.125-.453-.141-1.031-.328-1.766-.641-3.094-1.328-5.109-4.453-5.266-4.656-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.313.609-.391.813-.391.203 0 .406.016.578.016.188 0 .438-.078.688.516.25.609.859 2.109.938 2.266.078.156.125.344.016.547-.109.203-.156.344-.313.516-.156.172-.328.391-.469.531-.156.156-.313.328-.141.641.172.313.781 1.281 1.672 2.078 1.156 1.031 2.125 1.344 2.438 1.5.313.156.484.125.672-.078.188-.203.766-.891.969-1.203.203-.313.406-.25.688-.156.281.094 1.797.844 2.109 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438z"/>
+                        </svg>
+                    </button>
+                    <button class="btn-edit-order" title="Editar Pedido &amp; Histórico" aria-label="Editar Pedido e Histórico" onclick="Orders.openAuditModal(${order.id})">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 20h9"></path>
+                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                        </svg>
+                    </button>
+                </div>
+                ${nextStage ? `
+                    <button class="btn-step-next" title="Avançar para ${nextStage}" aria-label="Avançar para ${nextStage}" onclick="Orders.advanceStatus(${order.id}, '${order.status}', '${order.payment_status}')">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </button>
+                ` : ''}
             </div>
         `;
 
@@ -243,6 +264,14 @@ const Orders = {
         return null;
     },
 
+    getPrevStage(currentStage) {
+        const idx = this.ORDER_STAGES.indexOf(currentStage);
+        if (idx > 0) {
+            return this.ORDER_STAGES[idx - 1];
+        }
+        return null;
+    },
+
     getStageIcon(stage) {
         switch (stage) {
             case 'Aguardando pagamento': return '⏳';
@@ -294,6 +323,20 @@ const Orders = {
         }
     },
 
+    async retreatStatus(orderId, currentStatus) {
+        const prevStatus = this.getPrevStage(currentStatus);
+        if (!prevStatus) return;
+
+        try {
+            await API.updateOrderStatus(orderId, prevStatus);
+            Utils.showToast(`Pedido #${orderId} retornou para "${prevStatus}".`);
+            await this.loadOrders();
+            if (window.Dashboard) window.Dashboard.loadMetrics();
+        } catch (err) {
+            Utils.showToast(err.message, "danger");
+        }
+    },
+
     async confirmDeliveryWithPayment(method) {
         if (!this.currentOrderIdForDeliveryPending) return;
         const orderId = this.currentOrderIdForDeliveryPending;
@@ -316,10 +359,53 @@ const Orders = {
         this.currentOrderIdForDeliveryPending = null;
     },
 
-    async togglePaymentQuick(orderId, currentStatus) {
+    togglePaymentQuick(orderId, currentStatus) {
         const nextStatus = currentStatus === 'Pago' ? 'Pendente' : 'Pago';
-        const method = prompt(`Alternar status de pagamento para "${nextStatus}".\nInforme a forma de pagamento (PIX ou Dinheiro físico):`, 'PIX');
-        if (!method) return;
+        const order = this.ordersList.find(o => o.id === orderId);
+        this.currentOrderForPaymentToggle = { orderId, nextStatus, currentMethod: order?.payment_method || 'PIX' };
+
+        const titleEl = document.getElementById('payment-toggle-modal-title');
+        const descEl = document.getElementById('payment-toggle-desc');
+        const amountEl = document.getElementById('payment-toggle-amount');
+        const actionsEl = document.getElementById('payment-toggle-actions');
+        const modal = document.getElementById('payment-toggle-modal');
+        if (!modal || !actionsEl) return;
+
+        if (titleEl) titleEl.textContent = `Pagamento — Pedido #${orderId}`;
+        if (amountEl) amountEl.textContent = order ? Utils.formatCurrency(order.total_price) : '';
+
+        if (nextStatus === 'Pago') {
+            if (descEl) descEl.innerHTML = `Marcar o pedido${order ? ` de <strong>${Utils.escapeHtml(order.client_name)}</strong>` : ''} como <strong>Pago</strong>.<br>Selecione a forma de pagamento recebida:`;
+            actionsEl.innerHTML = `
+                <button type="button" class="btn-primary" style="background: #059669; color: #FFFFFF;" onclick="Orders.confirmPaymentToggle('PIX')">
+                    Confirmar Pago via PIX
+                </button>
+                <button type="button" class="btn-primary" style="background: var(--blue-marine); color: #FFFFFF;" onclick="Orders.confirmPaymentToggle('Dinheiro físico')">
+                    Confirmar Pago em Dinheiro físico
+                </button>
+            `;
+        } else {
+            if (descEl) descEl.innerHTML = `Deseja alterar o status de pagamento${order ? ` de <strong>${Utils.escapeHtml(order.client_name)}</strong>` : ''} para <strong>Pendente</strong>?`;
+            actionsEl.innerHTML = `
+                <button type="button" class="btn-primary" style="background: #D97706; color: #FFFFFF;" onclick="Orders.confirmPaymentToggle('${Utils.escapeHtml(order?.payment_method || 'PIX')}')">
+                    Marcar como Pendente
+                </button>
+            `;
+        }
+
+        modal.classList.add('active');
+    },
+
+    closePaymentToggleModal() {
+        const modal = document.getElementById('payment-toggle-modal');
+        if (modal) modal.classList.remove('active');
+        this.currentOrderForPaymentToggle = null;
+    },
+
+    async confirmPaymentToggle(method) {
+        if (!this.currentOrderForPaymentToggle) return;
+        const { orderId, nextStatus } = this.currentOrderForPaymentToggle;
+        this.closePaymentToggleModal();
 
         try {
             await API.updateOrderPayment(orderId, nextStatus, method);
@@ -933,13 +1019,22 @@ const Orders = {
         }
     },
 
+    async deleteFromAuditModal() {
+        const orderId = document.getElementById('audit-order-id')?.value;
+        if (!orderId) return;
+        const deleted = await this.confirmDeleteOrder(Number(orderId));
+        if (deleted) {
+            this.closeAuditModal();
+        }
+    },
+
     async confirmDeleteOrder(orderId) {
         const confirmed = await Utils.confirmAction({
             title: `Excluir Pedido #${orderId}`,
             message: `Deseja realmente excluir o Pedido #${orderId}? Esta ação não poderá ser desfeita.`,
             confirmText: 'Excluir Pedido'
         });
-        if (!confirmed) return;
+        if (!confirmed) return false;
 
         try {
             await API.deleteOrder(orderId);
@@ -947,8 +1042,10 @@ const Orders = {
             await this.loadOrders();
             if (window.Dashboard) window.Dashboard.loadMetrics();
             if (window.Clients) window.Clients.loadClients();
+            return true;
         } catch (err) {
             Utils.showToast(err.message, "danger");
+            return false;
         }
     },
 

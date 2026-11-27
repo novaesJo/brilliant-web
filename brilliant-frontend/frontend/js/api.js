@@ -16,6 +16,40 @@ function esconderLoading() {
 }
 
 const API = {
+    _activeRequests: 0,
+    _indicatorTimer: null,
+
+    _beginRequestLoading() {
+        this._activeRequests += 1;
+        const fullOverlay = document.getElementById('loading-overlay');
+        if (fullOverlay && !fullOverlay.classList.contains('loading-oculto')) {
+            return;
+        }
+        if (this._indicatorTimer) return;
+        this._indicatorTimer = setTimeout(() => {
+            this._indicatorTimer = null;
+            if (this._activeRequests > 0) {
+                const pill = document.getElementById('api-loading-indicator');
+                const overlay = document.getElementById('loading-overlay');
+                if (pill && (!overlay || overlay.classList.contains('loading-oculto'))) {
+                    pill.classList.remove('api-loading-hidden');
+                }
+            }
+        }, 180);
+    },
+
+    _endRequestLoading() {
+        this._activeRequests = Math.max(0, this._activeRequests - 1);
+        if (this._activeRequests === 0) {
+            if (this._indicatorTimer) {
+                clearTimeout(this._indicatorTimer);
+                this._indicatorTimer = null;
+            }
+            const pill = document.getElementById('api-loading-indicator');
+            if (pill) pill.classList.add('api-loading-hidden');
+        }
+    },
+
     async _request(endpoint, options = {}) {
         const token = window.Auth ? window.Auth.getAccessToken() : null;
         const headers = new Headers(options.headers || {});
@@ -27,6 +61,7 @@ const API = {
             headers.set('Content-Type', 'application/json');
         }
 
+        this._beginRequestLoading();
         try {
             const res = await fetch(`${API_BASE}${endpoint}`, {
                 ...options,
@@ -55,6 +90,8 @@ const API = {
         } catch (err) {
             this._handleNetworkError(err);
             throw err;
+        } finally {
+            this._endRequestLoading();
         }
     },
 

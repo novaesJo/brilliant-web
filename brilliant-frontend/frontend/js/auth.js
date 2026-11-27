@@ -11,6 +11,7 @@ const Auth = {
     session: null,
     mode: 'login', // 'login' | 'signup'
     _modulesBootstrapped: false,
+    _bootstrapPromise: null,
 
     async init() {
         if (!window.supabase || !window.supabase.createClient) {
@@ -201,41 +202,60 @@ const Auth = {
     },
 
     async bootstrapAppModules() {
-        const adminTab = document.getElementById('nav-tab-admin');
+        if (this._bootstrapPromise) {
+            return this._bootstrapPromise;
+        }
+        this._bootstrapPromise = this._runBootstrapAppModules().finally(() => {
+            this._bootstrapPromise = null;
+        });
+        return this._bootstrapPromise;
+    },
+
+    async _runBootstrapAppModules() {
+        if (typeof mostrarLoading === 'function') {
+            mostrarLoading();
+        }
         try {
-            const profile = await API.getProfile();
-            this.profile = profile;
-            if (adminTab) {
-                adminTab.style.display = profile && profile.role === 'admin' ? '' : 'none';
+            const adminTab = document.getElementById('nav-tab-admin');
+            try {
+                const profile = await API.getProfile();
+                this.profile = profile;
+                if (adminTab) {
+                    adminTab.style.display = profile && profile.role === 'admin' ? '' : 'none';
+                }
+            } catch (e) {
+                if (adminTab) adminTab.style.display = 'none';
             }
-        } catch (e) {
-            if (adminTab) adminTab.style.display = 'none';
-        }
 
-        if (this._modulesBootstrapped) {
-            if (window.Dashboard) await Dashboard.loadMetrics();
-            if (window.Clients) await Clients.loadClients();
-            if (window.Orders) await Orders.loadOrders();
-            if (window.Calendar) await Calendar.loadEvents();
-            if (this.profile?.role === 'admin' && window.Admin) await Admin.loadOverview();
-            return;
-        }
-        this._modulesBootstrapped = true;
+            if (this._modulesBootstrapped) {
+                if (window.Dashboard) await Dashboard.loadMetrics();
+                if (window.Clients) await Clients.loadClients();
+                if (window.Orders) await Orders.loadOrders();
+                if (window.Calendar) await Calendar.loadEvents();
+                if (this.profile?.role === 'admin' && window.Admin) await Admin.loadOverview();
+                return;
+            }
+            this._modulesBootstrapped = true;
 
-        if (window.Clients) {
-            try { await Clients.init(); } catch (e) { console.warn('Clients init:', e); }
-        }
-        if (window.Orders) {
-            try { await Orders.init(); } catch (e) { console.warn('Orders init:', e); }
-        }
-        if (window.Dashboard) {
-            try { await Dashboard.init(); } catch (e) { console.warn('Dashboard init:', e); }
-        }
-        if (window.Calendar) {
-            try { await Calendar.init(); } catch (e) { console.warn('Calendar init:', e); }
-        }
-        if (this.profile?.role === 'admin' && window.Admin) {
-            try { await Admin.init(); } catch (e) { console.warn('Admin init:', e); }
+            if (window.Clients) {
+                try { await Clients.init(); } catch (e) { console.warn('Clients init:', e); }
+            }
+            if (window.Orders) {
+                try { await Orders.init(); } catch (e) { console.warn('Orders init:', e); }
+            }
+            if (window.Dashboard) {
+                try { await Dashboard.init(); } catch (e) { console.warn('Dashboard init:', e); }
+            }
+            if (window.Calendar) {
+                try { await Calendar.init(); } catch (e) { console.warn('Calendar init:', e); }
+            }
+            if (this.profile?.role === 'admin' && window.Admin) {
+                try { await Admin.init(); } catch (e) { console.warn('Admin init:', e); }
+            }
+        } finally {
+            if (typeof esconderLoading === 'function') {
+                esconderLoading();
+            }
         }
     },
 
