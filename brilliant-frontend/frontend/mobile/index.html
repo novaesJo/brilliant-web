@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#061322" id="meta-theme-color">
+    <meta name="description" content="Brilliant Mobile — Gestão de pedidos, clientes, linha de produção e faturamento para lavanderia de tênis.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Brilliant Mobile — Gestão de Lavanderia de Tênis</title>
+
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" href="../assets/favicon.png">
+    <link rel="apple-touch-icon" href="../assets/favicon.png">
+
+    <!-- Fonte Poppins (subset latino com font-display: swap) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap&subset=latin" rel="stylesheet">
+
+    <!-- CSS Minificado (Tokens + Estilos Mobile-First) -->
+    <link rel="stylesheet" href="css/tokens.min.css">
+    <link rel="stylesheet" href="css/mobile.min.css">
+</head>
+<body>
+    <!-- =====================================================================
+         TELA DE LOGIN / AUTENTICAÇÃO (exibida apenas sem sessão e fora do demo)
+         ===================================================================== -->
+    <section id="m-auth-gate" class="m-auth-gate" hidden aria-label="Autenticação">
+        <div class="m-auth-card">
+            <div style="text-align: center;">
+                <img src="../assets/logo-white.png" alt="Logo Brilliant" class="m-brand-logo m-logo-dark" width="120" height="36" style="margin: 0 auto 8px; height: 36px;">
+                <img src="../assets/logo-dark-blue.png" alt="Logo Brilliant" class="m-brand-logo m-logo-light" width="120" height="36" style="margin: 0 auto 8px; height: 36px;">
+                <h1 class="m-section-title">Entrar no Brilliant</h1>
+                <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-top: 4px;">Gerencie pedidos e produção na palma da mão.</p>
+            </div>
+            <div class="m-segmented" role="tablist" aria-label="Modo de acesso">
+                <button type="button" class="m-seg-btn active" id="m-auth-tab-login" role="tab" aria-selected="true">Entrar</button>
+                <button type="button" class="m-seg-btn" id="m-auth-tab-signup" role="tab" aria-selected="false">Criar Conta</button>
+            </div>
+            <div id="m-auth-error" class="m-error-text" hidden role="alert"></div>
+            <form id="m-auth-form" novalidate style="display: flex; flex-direction: column; gap: 12px;">
+                <div class="m-field" id="m-auth-name-wrap" hidden>
+                    <label class="m-label" for="m-auth-name">Nome / Estabelecimento</label>
+                    <input type="text" id="m-auth-name" class="m-input" placeholder="Ex: Brilliant Sneaker Clean" autocomplete="name" autocapitalize="words">
+                </div>
+                <div class="m-field">
+                    <label class="m-label" for="m-auth-email">E-mail</label>
+                    <input type="email" id="m-auth-email" class="m-input" placeholder="voce@exemplo.com" autocomplete="email" inputmode="email" required enterkeyhint="next">
+                </div>
+                <div class="m-field">
+                    <label class="m-label" for="m-auth-password">Senha</label>
+                    <input type="password" id="m-auth-password" class="m-input" placeholder="Mínimo 6 caracteres" autocomplete="current-password" required enterkeyhint="done">
+                </div>
+                <button type="submit" id="m-auth-submit" class="m-btn-primary m-btn-block">Entrar no Sistema</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         SHELL PRINCIPAL DO APP MOBILE
+         ===================================================================== -->
+    <div id="m-app-shell">
+        <!-- 1. Header Enxuto -->
+        <header class="m-header" id="m-header">
+            <div class="m-header-inner">
+                <div class="m-brand">
+                    <img src="../assets/logo-white.png" alt="Brilliant" class="m-brand-logo m-logo-dark" width="96" height="30">
+                    <img src="../assets/logo-dark-blue.png" alt="Brilliant" class="m-brand-logo m-logo-light" width="96" height="30">
+                    <span class="m-greeting" id="m-greeting">Olá!</span>
+                </div>
+                <div class="m-header-actions">
+                    <button type="button" class="m-icon-btn" id="m-btn-refresh" aria-label="Atualizar dados">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="23 4 23 10 17 10"></polyline>
+                            <polyline points="1 20 1 14 7 14"></polyline>
+                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                        </svg>
+                    </button>
+                    <button type="button" class="m-icon-btn" id="m-btn-privacy" aria-label="Ocultar ou mostrar valores" aria-pressed="false">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Indicador de Pull-to-Refresh -->
+        <div class="ptr-indicator" id="m-ptr" aria-hidden="true">
+            <span>Atualizando métricas...</span>
+        </div>
+
+        <main class="m-main" id="m-main">
+            <!-- =============================================================
+                 VIEW 1: INÍCIO (DASHBOARD MOBILE-FIRST)
+                 Ordem: Hero Mês -> A Receber -> Semana & Total -> Produção -> Gráfico 7d
+                 ============================================================= -->
+            <section id="view-dashboard" class="m-view active" aria-labelledby="dash-heading">
+                <h1 id="dash-heading" class="sr-only">Dashboard Financeiro</h1>
+
+                <div id="m-dashboard-content" class="m-list">
+                    <!-- Preenchido dinamicamente por app.js (skeleton -> dados ou estado vazio) -->
+                </div>
+            </section>
+
+            <!-- =============================================================
+                 VIEW 2: CLIENTES
+                 ============================================================= -->
+            <section id="view-clients" class="m-view" aria-labelledby="clients-heading">
+                <div class="m-section-header">
+                    <h1 id="clients-heading" class="m-section-title">Clientes</h1>
+                    <button type="button" class="m-btn-primary m-btn-sm" id="m-btn-new-client">+ Novo</button>
+                </div>
+                <div class="m-search-wrap">
+                    <div class="m-search-box">
+                        <svg class="m-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="search" id="m-client-search" class="m-search-input" placeholder="Buscar cliente ou WhatsApp..." aria-label="Buscar cliente" enterkeyhint="search">
+                    </div>
+                </div>
+                <div id="m-clients-list" class="m-list"></div>
+            </section>
+
+            <!-- =============================================================
+                 VIEW 3: PRODUÇÃO (LINHA DE PRODUÇÃO)
+                 ============================================================= -->
+            <section id="view-orders" class="m-view" aria-labelledby="orders-heading">
+                <div class="m-section-header">
+                    <h1 id="orders-heading" class="m-section-title">Linha de Produção</h1>
+                    <span class="m-badge-count" id="m-orders-count">0 pedidos</span>
+                </div>
+
+                <div class="m-search-wrap">
+                    <div class="m-search-box">
+                        <svg class="m-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="search" id="m-order-search" class="m-search-input" placeholder="Buscar pedido, cliente ou tênis..." aria-label="Buscar pedidos" enterkeyhint="search">
+                    </div>
+                    <button type="button" class="m-icon-btn" id="m-btn-order-filters" aria-label="Filtrar por pagamento e ordenação">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Carrossel horizontal com scroll-snap para chips de status -->
+                <div class="m-chips-scroll" id="m-status-chips" role="tablist" aria-label="Filtrar por status da produção"></div>
+
+                <div id="m-orders-list" class="m-list"></div>
+            </section>
+
+            <!-- =============================================================
+                 VIEW 4: AGENDA (CALENDÁRIO & HISTÓRICO)
+                 ============================================================= -->
+            <section id="view-calendar" class="m-view" aria-labelledby="calendar-heading">
+                <div class="m-section-header">
+                    <h1 id="calendar-heading" class="m-section-title">Agenda &amp; Histórico</h1>
+                    <button type="button" class="m-btn-secondary m-btn-sm" id="m-cal-today">Hoje</button>
+                </div>
+
+                <div class="m-card">
+                    <div class="m-cal-nav">
+                        <button type="button" class="m-icon-btn" id="m-cal-prev" aria-label="Mês anterior">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                        </button>
+                        <h2 class="m-cal-month" id="m-cal-title">Novembro 2026</h2>
+                        <button type="button" class="m-icon-btn" id="m-cal-next" aria-label="Próximo mês">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </button>
+                    </div>
+                    <div class="m-cal-grid" id="m-cal-grid"></div>
+                </div>
+
+                <div class="m-section-header">
+                    <h2 class="m-card-title" id="m-cal-day-title">Movimentações do dia</h2>
+                </div>
+                <div id="m-cal-day-orders" class="m-list"></div>
+            </section>
+
+            <!-- =============================================================
+                 VIEW 5: ADMIN GERAL (Acesso via aba "Mais")
+                 ============================================================= -->
+            <section id="view-admin" class="m-view" aria-labelledby="admin-heading">
+                <div class="m-section-header">
+                    <h1 id="admin-heading" class="m-section-title">Admin Geral</h1>
+                    <button type="button" class="m-btn-secondary m-btn-sm" id="m-admin-back">Voltar</button>
+                </div>
+                <div id="m-admin-content" class="m-list"></div>
+            </section>
+        </main>
+
+        <!-- FAB: + Novo Pedido (Zona do polegar, acima da Tab Bar) -->
+        <button type="button" class="m-fab" id="m-fab-new-order" aria-label="Criar novo pedido">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Novo Pedido</span>
+        </button>
+
+        <!-- Tab Bar Inferior Fixa (5 itens, rótulo + ícone sempre visíveis) -->
+        <nav class="m-tabbar" aria-label="Navegação principal">
+            <div class="m-tabbar-inner">
+                <button type="button" class="m-tab-item active" data-view="view-dashboard" aria-current="page">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                    <span class="m-tab-label">Início</span>
+                </button>
+                <button type="button" class="m-tab-item" data-view="view-clients">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    <span class="m-tab-label">Clientes</span>
+                </button>
+                <button type="button" class="m-tab-item" data-view="view-orders">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="9 11 12 14 22 4"></polyline>
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                    </svg>
+                    <span class="m-tab-label">Produção</span>
+                </button>
+                <button type="button" class="m-tab-item" data-view="view-calendar">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    <span class="m-tab-label">Agenda</span>
+                </button>
+                <button type="button" class="m-tab-item" data-view="more" id="m-tab-more" aria-haspopup="dialog">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="1"></circle>
+                        <circle cx="12" cy="5" r="1"></circle>
+                        <circle cx="12" cy="19" r="1"></circle>
+                    </svg>
+                    <span class="m-tab-label">Mais</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Bottom Sheet Dinâmico -->
+    <div class="m-sheet-backdrop" id="m-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="m-sheet-title" hidden>
+        <div class="m-sheet" id="m-sheet">
+            <div class="m-sheet-handle" aria-hidden="true"></div>
+            <div class="m-sheet-header">
+                <h2 class="m-sheet-title" id="m-sheet-title">Opções</h2>
+                <button type="button" class="m-icon-btn" id="m-sheet-close" aria-label="Fechar janela">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="m-sheet-body" id="m-sheet-body"></div>
+            <div class="m-sheet-footer" id="m-sheet-footer" hidden></div>
+        </div>
+    </div>
+
+    <!-- Container de Toasts acima da Tab Bar -->
+    <div class="m-toast-container" id="m-toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="js/mock-data.js" defer></script>
+    <script src="js/api-bridge.js" defer></script>
+    <script src="js/app.min.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+:root {
+    --sim-bg: #040B14;
+    --sim-panel: #0E1B2B;
+    --sim-border: rgba(255, 255, 255, 0.12);
+    --sim-text: #F1F5F9;
+    --sim-muted: #94A3B8;
+    --sim-accent: #3B82F6;
+}
+
+body {
+    background: radial-gradient(circle at 50% 0%, #0F233D 0%, var(--sim-bg) 70%);
+    color: var(--sim-text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+}
+
+/* Barra Superior de Controles */
+.sim-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 24px;
+    background: rgba(14, 27, 43, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--sim-border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+.sim-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sim-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(59, 130, 246, 0.2);
+    color: #93C5FD;
+    border: 1px solid rgba(59, 130, 246, 0.35);
+}
+
+.sim-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.sim-seg {
+    display: inline-flex;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 3px;
+    border-radius: 999px;
+    border: 1px solid var(--sim-border);
+}
+
+.sim-seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--sim-muted);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.sim-seg-btn.active {
+    background: #FFFFFF;
+    color: #061322;
+}
+
+.sim-select, .sim-btn {
+    background: var(--sim-panel);
+    color: var(--sim-text);
+    border: 1px solid var(--sim-border);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.sim-btn:hover, .sim-select:hover {
+    border-color: rgba(255, 255, 255, 0.28);
+}
+
+.sim-btn-accent {
+    background: rgba(59, 130, 246, 0.18);
+    border-color: rgba(59, 130, 246, 0.45);
+    color: #BFDBFE;
+}
+
+/* Palco Central */
+.sim-stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 16px;
+}
+
+/* Moldura Realista de Celular */
+.device-frame {
+    position: relative;
+    width: 390px;
+    height: 844px;
+    background: #061322;
+    border: 12px solid #1C2430;
+    box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.65),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: width 0.25s ease, height 0.25s ease, border-radius 0.25s ease;
+}
+
+.device-frame.os-ios {
+    border-radius: 48px;
+}
+
+.device-frame.os-android {
+    border-radius: 30px;
+    border-width: 10px;
+}
+
+/* Status Bar */
+.device-statusbar {
+    height: 36px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: #E2E8F0;
+    background: #061322;
+    flex-shrink: 0;
+    position: relative;
+}
+
+.device-frame.is-light .device-statusbar,
+.device-frame.is-light .device-homebar {
+    background: #F1F5F9;
+    color: #0F172A;
+}
+
+.sb-notch-ios {
+    display: none;
+    width: 112px;
+    height: 24px;
+    background: #000000;
+    border-radius: 999px;
+    position: absolute;
+    left: 50%;
+    top: 6px;
+    transform: translateX(-50%);
+}
+
+.sb-punch-android {
+    display: none;
+    width: 14px;
+    height: 14px;
+    background: #000000;
+    border-radius: 50%;
+    position: absolute;
+    left: 50%;
+    top: 10px;
+    transform: translateX(-50%);
+}
+
+.os-ios .sb-notch-ios { display: block; }
+.os-android .sb-punch-android { display: block; }
+
+.sb-icons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+}
+
+#sim-iframe {
+    width: 100%;
+    flex: 1;
+    border: none;
+    background: #061322;
+}
+
+/* Barra Home */
+.device-homebar {
+    height: 20px;
+    background: #061322;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.home-pill {
+    width: 120px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.55);
+}
+
+.os-android .home-pill {
+    width: 88px;
+    height: 3px;
+}
+
+/* Em telas pequenas reais (<= 480px), remove a moldura e abre o app em tela cheia */
+@media (max-width: 480px) {
+    .sim-toolbar,
+    .device-statusbar,
+    .device-homebar {
+        display: none;
+    }
+
+    .sim-stage {
+        padding: 0;
+    }
+
+    .device-frame {
+        width: 100vw !important;
+        height: 100dvh !important;
+        border: none;
+        border-radius: 0 !important;
+        box-shadow: none;
+    }
+}

@@ -1,0 +1,167 @@
+/* ==========================================================================
+   BRILLIANT MOBILE - Design Tokens Centralizados
+   Identidade visual preservada do desktop + contraste WCAG 2.1 AA
+   ========================================================================== */
+
+:root {
+    /* Paleta Principal (Dark Mode Padrão) */
+    --bg-main: #061322;
+    --bg-surface: #101E2E;
+    --bg-surface-elevated: #152538;
+    --bg-surface-glass: rgba(16, 30, 46, 0.88);
+    --bg-card-gradient: linear-gradient(145deg, rgba(22, 41, 64, 0.92) 0%, rgba(12, 24, 38, 0.98) 100%);
+    --bg-hero-gradient: radial-gradient(circle at 85% 15%, rgba(59, 130, 246, 0.24) 0%, rgba(16, 30, 46, 0.98) 70%);
+    --bg-pending-gradient: radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.16) 0%, rgba(16, 30, 46, 0.98) 72%);
+    --bg-pill-inactive: rgba(255, 255, 255, 0.07);
+    --bg-input: #091626;
+    --bg-inset: rgba(0, 0, 0, 0.25);
+
+    /* Botão Primário CTA (Pílula branca com texto escuro) */
+    --btn-cta-bg: #FFFFFF;
+    --btn-cta-text: #061322;
+    --btn-cta-active: #E2E8F0;
+
+    /* Azuis da Marca */
+    --blue-dark: #0A1C30;
+    --blue-marine: #1D5D9B;
+    --blue-accent: #3B82F6;
+    --blue-light: #7EB6E6;
+    --blue-glow: rgba(59, 130, 246, 0.28);
+
+    /* Tipografia & Contraste (WCAG AA >= 4.5:1 sobre #061322 / #101E2E) */
+    --text-pure-white: #FFFFFF;
+    --text-primary: #F1F5F9;
+    --text-secondary: #B0C0D4;
+    --text-muted: #94A3B8;
+    --text-dark: #061322;
+
+    /* Bordas Translúcidas */
+    --border-subtle: rgba(255, 255, 255, 0.10);
+    --border-medium: rgba(255, 255, 255, 0.18);
+    --border-focus: #7EB6E6;
+
+    /* Cores Semânticas dos Status (ajustadas para contraste >= 4.5:1 no fundo escuro) */
+    --status-aguardando: #FBBF24;       /* Laranja/Âmbar */
+    --status-aguardando-bg: rgba(245, 158, 11, 0.16);
+    --status-pago: #34D399;             /* Verde */
+    --status-pago-bg: rgba(16, 185, 129, 0.16);
+    --status-lavando: #60A5FA;          /* Azul */
+    --status-lavando-bg: rgba(59, 130, 246, 0.18);
+    --status-secando: #A78BFA;          /* Roxo */
+    --status-secando-bg: rgba(139, 92, 246, 0.18);
+    --status-pronto: #22D3EE;           /* Verde-água / Teal */
+    --status-pronto-bg: rgba(6, 182, 212, 0.16);
+    --status-entregue: #94A3B8;         /* Cinza ardósia */
+    --status-entregue-bg: rgba(148, 163, 184, 0.16);
+
+    --danger: #F87171;
+    --danger-bg: rgba(239, 68, 68, 0.16);
+    --whatsapp: #25D366;
+
+    /* Sombras */
+    --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.38);
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+    --shadow-fab: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.15);
+
+    /* Espaçamentos */
+    --space-1: 0.25rem;   /* 4px */
+    --space-2: 0.5rem;    /* 8px */
+    --space-3: 0.75rem;   /* 12px */
+    --space-4: 1rem;      /* 16px */
+    --space-5: 1.25rem;   /* 20px */
+    --space-6: 1.5rem;    /* 24px */
+
+    /* Raios de Borda */
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-xl: 24px;
+    --radius-pill: 9999px;
+
+    /* Tipografia */
+    --font-sans: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --text-xs: 0.8125rem; /* 13px - apenas auxiliares não essenciais */
+    --text-sm: 0.875rem;  /* 14px */
+    --text-base: 1rem;    /* 16px - mínimo para texto corrido e inputs */
+    --text-lg: 1.125rem;  /* 18px */
+    --text-xl: clamp(1.25rem, 4vw, 1.5rem);
+    --text-hero: clamp(1.85rem, 7vw, 2.35rem);
+
+    /* Dimensões Fixas Mobile */
+    --header-height: 60px;
+    --tabbar-height: 64px;
+    --touch-min: 48px;
+
+    /* Z-Index */
+    --z-header: 100;
+    --z-tabbar: 200;
+    --z-fab: 210;
+    --z-sheet: 400;
+    --z-toast: 500;
+    --z-loading: 900;
+}
+
+/* ==========================================================================
+   TEMA CLARO (Alto Contraste WCAG AA)
+   ========================================================================== */
+[data-theme="light"] {
+    color-scheme: light;
+
+    --bg-main: #F1F5F9;
+    --bg-surface: #FFFFFF;
+    --bg-surface-elevated: #FFFFFF;
+    --bg-surface-glass: rgba(255, 255, 255, 0.92);
+    --bg-card-gradient: linear-gradient(145deg, #FFFFFF 0%, #F8FAFC 100%);
+    --bg-hero-gradient: radial-gradient(circle at 85% 15%, rgba(37, 99, 235, 0.12) 0%, #FFFFFF 72%);
+    --bg-pending-gradient: radial-gradient(circle at 85% 20%, rgba(217, 119, 6, 0.10) 0%, #FFFFFF 75%);
+    --bg-pill-inactive: rgba(15, 23, 42, 0.06);
+    --bg-input: #F8FAFC;
+    --bg-inset: #E2E8F0;
+
+    --btn-cta-bg: #0A1C30;
+    --btn-cta-text: #FFFFFF;
+    --btn-cta-active: #1D5D9B;
+
+    --blue-dark: #0A1C30;
+    --blue-marine: #1D5D9B;
+    --blue-accent: #1D4ED8;
+    --blue-light: #1D5D9B;
+    --blue-glow: rgba(37, 99, 235, 0.16);
+
+    --text-pure-white: #0A1C30;
+    --text-primary: #0F172A;
+    --text-secondary: #334155;
+    --text-muted: #475569;
+    --text-dark: #061322;
+
+    --border-subtle: rgba(15, 23, 42, 0.10);
+    --border-medium: rgba(15, 23, 42, 0.18);
+    --border-focus: #1D4ED8;
+
+    /* Status WCAG AA sobre fundo claro (#FFFFFF) */
+    --status-aguardando: #B45309;
+    --status-aguardando-bg: rgba(217, 119, 6, 0.12);
+    --status-pago: #047857;
+    --status-pago-bg: rgba(16, 185, 129, 0.12);
+    --status-lavando: #1D4ED8;
+    --status-lavando-bg: rgba(37, 99, 235, 0.12);
+    --status-secando: #6D28D9;
+    --status-secando-bg: rgba(124, 58, 237, 0.12);
+    --status-pronto: #0E7490;
+    --status-pronto-bg: rgba(6, 182, 212, 0.12);
+    --status-entregue: #475569;
+    --status-entregue-bg: rgba(71, 85, 105, 0.12);
+
+    --danger: #B91C1C;
+    --danger-bg: rgba(220, 38, 38, 0.10);
+
+    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.09);
+    --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.14);
+    --shadow-fab: 0 10px 24px rgba(10, 28, 48, 0.25);
+}
+
+[data-theme="dark"] {
+    color-scheme: dark;
+}

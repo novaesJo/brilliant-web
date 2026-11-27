@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brilliant Mobile — Simulador iOS &amp; Android</title>
+    <link rel="icon" type="image/png" href="../assets/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Barra de Controles do Simulador (ocultada em telas <= 480px) -->
+    <aside class="sim-toolbar" aria-label="Controles do simulador">
+        <div class="sim-brand">
+            <img src="../assets/logo-white.png" alt="Brilliant" height="26">
+            <span class="sim-badge">Preview Mobile</span>
+        </div>
+
+        <div class="sim-controls">
+            <!-- Seletor iOS / Android -->
+            <div class="sim-seg" role="group" aria-label="Plataforma">
+                <button type="button" class="sim-seg-btn active" data-os="ios">iOS</button>
+                <button type="button" class="sim-seg-btn" data-os="android">Android</button>
+            </div>
+
+            <!-- Seletor de Tamanho -->
+            <label class="sim-select-wrap">
+                <span class="sr-only">Tamanho da tela</span>
+                <select id="sim-size" class="sim-select" aria-label="Tamanho da tela">
+                    <option value="360x800">360 × 800 (Android P)</option>
+                    <option value="375x667">375 × 667 (iPhone SE)</option>
+                    <option value="390x844" selected>390 × 844 (iPhone 14/15)</option>
+                    <option value="412x915">412 × 915 (Pixel / Galaxy)</option>
+                    <option value="430x932">430 × 932 (Pro Max)</option>
+                </select>
+            </label>
+
+            <!-- Girar (Retrato / Paisagem) -->
+            <button type="button" class="sim-btn" id="sim-rotate" title="Girar dispositivo (Retrato / Paisagem)" aria-label="Girar dispositivo">
+                ↻ Girar
+            </button>
+
+            <!-- Tema Claro / Escuro -->
+            <button type="button" class="sim-btn" id="sim-theme" title="Alternar tema claro/escuro" aria-label="Alternar tema">
+                ☀️ Tema
+            </button>
+
+            <!-- Dados de Exemplo / Estado Vazio -->
+            <button type="button" class="sim-btn sim-btn-accent" id="sim-data-toggle" title="Alternar entre dados de exemplo e estado vazio">
+                📦 Dados: Exemplo
+            </button>
+
+            <!-- Recarregar -->
+            <button type="button" class="sim-btn" id="sim-reload" title="Recarregar aplicativo" aria-label="Recarregar aplicativo">
+                ⟲ Recarregar
+            </button>
+        </div>
+    </aside>
+
+    <!-- Palco Centralizado com Moldura Realista -->
+    <main class="sim-stage">
+        <div class="device-frame os-ios" id="device-frame">
+            <!-- Status Bar Simulada (iOS Dynamic Island / Android Punch-hole) -->
+            <div class="device-statusbar" aria-hidden="true">
+                <span class="sb-time" id="sb-time">15:20</span>
+                <div class="sb-notch-ios"></div>
+                <div class="sb-punch-android"></div>
+                <div class="sb-icons">
+                    <span>5G</span>
+                    <span>Wi-Fi</span>
+                    <span class="sb-battery">100%</span>
+                </div>
+            </div>
+
+            <!-- Iframe do App Mobile Isolado -->
+            <iframe
+                id="sim-iframe"
+                src="../mobile/index.html?demo=1"
+                title="Aplicativo Mobile Brilliant"
+                loading="eager">
+            </iframe>
+
+            <!-- Barra Home / Gestos na Base -->
+            <div class="device-homebar" aria-hidden="true">
+                <div class="home-pill"></div>
+            </div>
+        </div>
+    </main>
+
+    <script src="preview.js"></script>
+</body>
+</html>
