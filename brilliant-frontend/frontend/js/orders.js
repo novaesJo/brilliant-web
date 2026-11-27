@@ -153,7 +153,7 @@ const Orders = {
         card.innerHTML = `
             <div class="card-top">
                 <span class="order-id-badge">#${order.id}</span>
-                <span class="order-client-phone">${Utils.escapeHtml(Utils.formatPhone(order.client_phone))}</span>
+                <span class="order-client-phone sensitive-value">${Utils.escapeHtml(Utils.formatPhone(order.client_phone))}</span>
             </div>
             <div>
                 <div class="order-client-name">${Utils.escapeHtml(order.client_name)}</div>
@@ -163,15 +163,15 @@ const Orders = {
                 ${itemsHtml}
             </div>
             <div class="card-pricing-row">
-                <span class="price-tag">${Utils.formatCurrency(order.total_price)}</span>
+                <span class="price-tag sensitive-value">${Utils.formatCurrency(order.total_price)}</span>
                 <div style="display: flex; gap: 4px; align-items: center;">
                     <span class="badge-payment ${order.payment_status.toLowerCase()}">${order.payment_status}</span>
-                    <button class="btn-icon-subtle" title="Alternar Pagamento" onclick="Orders.togglePaymentQuick(${order.id}, '${order.payment_status}')">💳</button>
+                    <button class="btn-icon-subtle" title="Alternar Pagamento" aria-label="Alternar Pagamento" onclick="Orders.togglePaymentQuick(${order.id}, '${order.payment_status}')">${Utils.icons.creditCard}</button>
                 </div>
             </div>
             <div class="card-media-row">
                 <button class="btn-photo-modal" onclick="Orders.openPhotoModal(${order.id})">
-                    📷 Fotos Antes / Depois (${order.items ? order.items.filter(i => i.before_image || i.after_image).length : 0})
+                    ${Utils.icons.camera} Fotos Antes / Depois (${order.items ? order.items.filter(i => i.before_image || i.after_image).length : 0})
                 </button>
             </div>
             <div class="card-actions-row">
@@ -224,10 +224,10 @@ const Orders = {
                     <td>${Utils.formatDate(o.created_at)}</td>
                     <td>
                         <div style="display: flex; gap: 0.35rem;">
-                            <button class="btn-icon-subtle" title="Fotos" onclick="Orders.openPhotoModal(${o.id})">📷</button>
-                            <button class="btn-icon-subtle" title="WhatsApp" onclick="Orders.openWhatsAppModal(${o.id})">💬</button>
-                            <button class="btn-icon-subtle" title="Editar / Auditar" onclick="Orders.openAuditModal(${o.id})">✏️</button>
-                            <button class="btn-icon-subtle" style="color: #EF4444;" title="Excluir" onclick="Orders.confirmDeleteOrder(${o.id})">🗑️</button>
+                            <button class="btn-icon-subtle" title="Fotos" aria-label="Fotos" onclick="Orders.openPhotoModal(${o.id})">${Utils.icons.camera}</button>
+                            <button class="btn-icon-subtle" title="WhatsApp" aria-label="WhatsApp" onclick="Orders.openWhatsAppModal(${o.id})">${Utils.icons.message}</button>
+                            <button class="btn-icon-subtle" title="Editar / Auditar" aria-label="Editar / Auditar" onclick="Orders.openAuditModal(${o.id})">${Utils.icons.edit}</button>
+                            <button class="btn-icon-subtle" style="color: #EF4444;" title="Excluir" aria-label="Excluir" onclick="Orders.confirmDeleteOrder(${o.id})">${Utils.icons.trash}</button>
                         </div>
                     </td>
                 </tr>
@@ -799,9 +799,12 @@ const Orders = {
 
     async removePhoto(orderId, itemId, type) {
         const label = type === 'before' ? 'Antes' : 'Depois';
-        if (!confirm(`Deseja realmente remover a foto do "${label}" deste tênis?`)) {
-            return;
-        }
+        const confirmed = await Utils.confirmAction({
+            title: 'Remover Foto',
+            message: `Deseja realmente remover a foto do "${label}" deste tênis?`,
+            confirmText: 'Remover Foto'
+        });
+        if (!confirmed) return;
 
         try {
             Utils.showToast("Removendo foto...", "info");
@@ -931,9 +934,12 @@ const Orders = {
     },
 
     async confirmDeleteOrder(orderId) {
-        if (!confirm(`Deseja realmente excluir o Pedido #${orderId}?\nEsta ação não poderá ser desfeita.`)) {
-            return;
-        }
+        const confirmed = await Utils.confirmAction({
+            title: `Excluir Pedido #${orderId}`,
+            message: `Deseja realmente excluir o Pedido #${orderId}? Esta ação não poderá ser desfeita.`,
+            confirmText: 'Excluir Pedido'
+        });
+        if (!confirmed) return;
 
         try {
             await API.deleteOrder(orderId);
@@ -1015,8 +1021,8 @@ const Orders = {
                 <td>${p.promo_min_qty && p.promo_price ? `A partir de <strong>${p.promo_min_qty} un.</strong>: <strong>${Utils.formatCurrency(p.promo_price)}</strong> cada` : '<span style="color: var(--text-muted);">Sem promoção</span>'}</td>
                 <td>
                     <div style="display: flex; gap: 0.35rem;">
-                        <button type="button" class="btn-icon-subtle" title="Editar" onclick="Orders.editProduct(${p.id})">✎</button>
-                        <button type="button" class="btn-icon-subtle" style="color: #ef4444;" title="Excluir" onclick="Orders.deleteProduct(${p.id})">✕</button>
+                        <button type="button" class="btn-icon-subtle" title="Editar" aria-label="Editar Produto" onclick="Orders.editProduct(${p.id})">${Utils.icons.edit}</button>
+                        <button type="button" class="btn-icon-subtle" style="color: #ef4444;" title="Excluir" aria-label="Excluir Produto" onclick="Orders.deleteProduct(${p.id})">${Utils.icons.trash}</button>
                     </div>
                 </td>
             </tr>
@@ -1092,7 +1098,12 @@ const Orders = {
     },
 
     async deleteProduct(id) {
-        if (!confirm("Tem certeza que deseja excluir este produto?")) return;
+        const confirmed = await Utils.confirmAction({
+            title: 'Excluir Serviço',
+            message: 'Tem certeza que deseja excluir este serviço/produto?',
+            confirmText: 'Excluir'
+        });
+        if (!confirmed) return;
         try {
             await API.deleteProduct(id);
             this.productsList = (this.productsList || []).filter(p => p.id !== id);

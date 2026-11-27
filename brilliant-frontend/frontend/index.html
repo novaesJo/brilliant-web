@@ -109,6 +109,12 @@
                 <button class="btn-new-order-pill" onclick="Orders.openNewOrderModal()">
                     + Novo Pedido
                 </button>
+                <button class="btn-user-pill" id="privacy-toggle-btn" type="button" title="Modo Privacidade (Ocultar Valores e Telefones)" aria-label="Alternar Modo Privacidade">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                </button>
                 <button class="btn-user-pill" type="button" onclick="Auth.openProfileModal()" title="Perfil &amp; Chave PIX" aria-label="Perfil e Chave PIX">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
@@ -157,7 +163,7 @@
                     <div class="kpi-header">
                         <span class="kpi-title">Faturamento total</span>
                     </div>
-                    <div class="kpi-value" id="kpi-rev-total">R$ 0,00</div>
+                    <div class="kpi-value sensitive-value" id="kpi-rev-total">R$ 0,00</div>
                     <div class="kpi-meta" id="kpi-orders-total">Total de 0 pedido(s)</div>
                 </div>
 
@@ -166,7 +172,7 @@
                     <div class="kpi-header">
                         <span class="kpi-title">Faturamento do mês</span>
                     </div>
-                    <div class="kpi-value" id="kpi-rev-month">R$ 0,00</div>
+                    <div class="kpi-value sensitive-value" id="kpi-rev-month">R$ 0,00</div>
                     <div class="kpi-meta" id="kpi-orders-month">0 pedido(s) nesse mês</div>
                 </div>
 
@@ -175,7 +181,7 @@
                     <div class="kpi-header">
                         <span class="kpi-title">Faturamento da semana</span>
                     </div>
-                    <div class="kpi-value" id="kpi-rev-week">R$ 0,00</div>
+                    <div class="kpi-value sensitive-value" id="kpi-rev-week">R$ 0,00</div>
                     <div class="kpi-meta" id="kpi-orders-week">0 pedido(s) nos últimos 7 dias</div>
                 </div>
 
@@ -184,7 +190,7 @@
                     <div class="kpi-header">
                         <span class="kpi-title">A receber (Pendente)</span>
                     </div>
-                    <div class="kpi-value" id="kpi-pending-total">R$ 0,00</div>
+                    <div class="kpi-value sensitive-value" id="kpi-pending-total">R$ 0,00</div>
                     <div class="kpi-meta" id="kpi-pending-count">0 pedido(s) aguardando pagamento</div>
                 </div>
             </div>
@@ -453,12 +459,12 @@
                 </div>
                 <div class="kpi-card">
                     <div class="kpi-header"><span class="kpi-title">Faturamento Global (Pago)</span></div>
-                    <div class="kpi-value" id="admin-kpi-rev-paid">R$ 0,00</div>
+                    <div class="kpi-value sensitive-value" id="admin-kpi-rev-paid">R$ 0,00</div>
                     <div class="kpi-meta">Soma de pedidos pagos</div>
                 </div>
                 <div class="kpi-card pending">
                     <div class="kpi-header"><span class="kpi-title">Pendente Global</span></div>
-                    <div class="kpi-value" id="admin-kpi-rev-pending">R$ 0,00</div>
+                    <div class="kpi-value sensitive-value" id="admin-kpi-rev-pending">R$ 0,00</div>
                     <div class="kpi-meta">Aguardando pagamento</div>
                 </div>
             </div>
@@ -899,6 +905,25 @@
     </div>
 
     <!-- ========================================================
+         MODAL DE CONFIRMAÇÃO CUSTOMIZADO (HEURÍSTICA DE CONTROLE)
+         ======================================================== -->
+    <div class="modal-overlay" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+        <div class="modal-dialog" style="max-width: 440px;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="confirm-modal-title">Confirmar ação</h3>
+                <button type="button" class="modal-close-btn" id="confirm-modal-close" aria-label="Fechar">✕</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-modal-message" style="color: var(--text-secondary); line-height: 1.5;"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" id="confirm-modal-cancel">Cancelar</button>
+                <button type="button" class="btn-danger-pill" id="confirm-modal-ok">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================
          ECRÃ DE CARREGAMENTO (COLD START RENDER)
          ======================================================== -->
     <div id="loading-overlay" class="loading-oculto">
@@ -1038,11 +1063,33 @@
                 lastScrollY = currentScrollY <= 0 ? 0 : currentScrollY;
             }, { passive: true });
 
-            // Fechar modais ativos com a tecla Escape
+            // Modo Privacidade (Ocultar valores R$ e telefones)
+            const privacyBtn = document.getElementById('privacy-toggle-btn');
+            const applyPrivacy = (enabled) => {
+                document.body.classList.toggle('privacy-mode', enabled);
+                localStorage.setItem('brilliant_privacy_mode', enabled ? '1' : '0');
+                if (privacyBtn) {
+                    privacyBtn.classList.toggle('privacy-active', enabled);
+                    privacyBtn.setAttribute('title', enabled ? 'Desativar Modo Privacidade' : 'Ativar Modo Privacidade');
+                }
+            };
+            applyPrivacy(localStorage.getItem('brilliant_privacy_mode') === '1');
+            if (privacyBtn) {
+                privacyBtn.addEventListener('click', () => {
+                    applyPrivacy(!document.body.classList.contains('privacy-mode'));
+                });
+            }
+
+            // Fechar modais ativos com a tecla Escape ou clique fora no backdrop
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
                     document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
                 }
+            });
+            document.querySelectorAll('.modal-overlay').forEach(overlay => {
+                overlay.addEventListener('click', (e) => {
+                    if (e.target === overlay) overlay.classList.remove('active');
+                });
             });
 
             // Autenticação obrigatória antes de inicializar módulos

@@ -1843,3 +1843,47 @@ body {
     background: rgba(148, 163, 184, 0.14);
     color: var(--text-secondary);
 }
+
+/* ========================================================
+   MODO PRIVACIDADE, ACESSIBILIDADE & CONFIRMAÇÃO CUSTOMIZADA
+   ======================================================== */
+:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+}
+
+.sensitive-value {
+    transition: filter 0.2s ease;
+}
+
+body.privacy-mode .sensitive-value {
+    filter: blur(6px);
+    user-select: none;
+}
+
+body.privacy-mode .sensitive-value:hover {
+    filter: blur(0);
+}
+
+.btn-user-pill.privacy-active {
+    color: var(--blue-light);
+    border-color: rgba(126, 182, 230, 0.45);
+    background: rgba(59, 130, 246, 0.16);
+}
+
+.btn-danger-pill {
+    background: #EF4444;
+    color: #FFFFFF;
+    border: none;
+    border-radius: var(--radius-pill);
+    padding: 0.65rem 1.4rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-danger-pill:hover {
+    background: #DC2626;
+    transform: translateY(-1px);
+}

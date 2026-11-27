@@ -193,8 +193,8 @@ const Calendar = {
                         <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem;">
                             <span class="status-pill ${Dashboard.getStatusClass(o.status)}">${Utils.escapeHtml(o.status)}</span>
                             <div style="display: flex; gap: 0.4rem;">
-                                <button class="btn-icon-subtle" title="Notificar WhatsApp" onclick="Orders.openWhatsAppModal(${o.id})">💬</button>
-                                <button class="btn-icon-subtle" title="Auditar Pedido" onclick="Orders.openAuditModal(${o.id})">✏️</button>
+                                <button class="btn-icon-subtle" title="Notificar WhatsApp" aria-label="Notificar WhatsApp" onclick="Orders.openWhatsAppModal(${o.id})">${Utils.icons.message}</button>
+                                <button class="btn-icon-subtle" title="Auditar Pedido" aria-label="Auditar Pedido" onclick="Orders.openAuditModal(${o.id})">${Utils.icons.edit}</button>
                             </div>
                         </div>
                     </div>

@@ -82,7 +82,7 @@ const Clients = {
                     <div style="font-size: 0.78rem; color: var(--text-muted);">Desde ${Utils.escapeHtml(Utils.formatDate(c.created_at))}</div>
                 </td>
                 <td>
-                    <a href="https://wa.me/55${encodeURIComponent(String(c.phone || '').replace(/\D/g, ''))}" target="_blank" rel="noopener noreferrer" style="color: #25D366; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+                    <a href="https://wa.me/55${encodeURIComponent(String(c.phone || '').replace(/\D/g, ''))}" target="_blank" rel="noopener noreferrer" class="sensitive-value" style="color: #25D366; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
                         ${Utils.escapeHtml(Utils.formatPhone(c.phone))}
                     </a>
                 </td>
@@ -90,14 +90,14 @@ const Clients = {
                     <span style="font-weight: 700; color: var(--blue-marine);">${c.total_orders} pedido(s)</span>
                 </td>
                 <td>
-                    <div style="font-weight: 700; color: var(--status-pago);">${Utils.formatCurrency(c.total_spent)}</div>
-                    ${c.pending_amount > 0 ? `<div style="font-size: 0.75rem; color: var(--status-aguardando); font-weight: 600;">Pendente: ${Utils.formatCurrency(c.pending_amount)}</div>` : ''}
+                    <div class="sensitive-value" style="font-weight: 700; color: var(--status-pago);">${Utils.formatCurrency(c.total_spent)}</div>
+                    ${c.pending_amount > 0 ? `<div class="sensitive-value" style="font-size: 0.75rem; color: var(--status-aguardando); font-weight: 600;">Pendente: ${Utils.formatCurrency(c.pending_amount)}</div>` : ''}
                 </td>
                 <td>
                     <div style="display: flex; gap: 0.4rem;">
-                        <button class="btn-icon-subtle" title="Ver Histórico Completo" onclick="Clients.viewDetails(${c.id})">🔍︎</button>
-                        <button class="btn-icon-subtle" title="Editar Cliente" onclick="Clients.openEditModal(${c.id})">✎</button>
-                        <button class="btn-icon-subtle" title="Excluir Cliente" style="color: #EF4444;" onclick="Clients.confirmDelete(${c.id})">🗑️</button>
+                        <button class="btn-icon-subtle" title="Ver Histórico Completo" aria-label="Ver Histórico Completo" onclick="Clients.viewDetails(${c.id})">${Utils.icons.search}</button>
+                        <button class="btn-icon-subtle" title="Editar Cliente" aria-label="Editar Cliente" onclick="Clients.openEditModal(${c.id})">${Utils.icons.edit}</button>
+                        <button class="btn-icon-subtle" title="Excluir Cliente" aria-label="Excluir Cliente" style="color: #EF4444;" onclick="Clients.confirmDelete(${c.id})">${Utils.icons.trash}</button>
                     </div>
                 </td>
             </tr>
@@ -188,9 +188,12 @@ const Clients = {
     async confirmDelete(id) {
         const client = this.clientsList.find(c => c.id === id);
         const name = client ? client.name : `#${id}`;
-        if (!confirm(`Deseja realmente excluir o cliente "${name}"?\nIsso removerá também o histórico dos pedidos dele.`)) {
-            return;
-        }
+        const confirmed = await Utils.confirmAction({
+            title: 'Excluir Cliente',
+            message: `Deseja realmente excluir o cliente "${name}"? Isso removerá também todo o histórico de pedidos dele.`,
+            confirmText: 'Excluir Cliente'
+        });
+        if (!confirmed) return;
 
         try {
             await API.deleteClient(id);
