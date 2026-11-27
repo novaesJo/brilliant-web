@@ -62,10 +62,15 @@ const API = {
         }
 
         this._beginRequestLoading();
+        const timeoutMs = options.timeoutMs ?? 45000;
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
         try {
             const res = await fetch(`${API_BASE}${endpoint}`, {
                 ...options,
-                headers
+                headers,
+                signal: options.signal || controller.signal
             });
 
             if (res.status === 401) {
@@ -91,6 +96,7 @@ const API = {
             this._handleNetworkError(err);
             throw err;
         } finally {
+            clearTimeout(timeoutId);
             this._endRequestLoading();
         }
     },
@@ -274,6 +280,9 @@ const API = {
     },
 
     _handleNetworkError(err) {
+        if (err.name === 'AbortError') {
+            throw new Error("O servidor demorou muito para responder. Tente novamente em instantes.");
+        }
         if (err.name === 'TypeError' && (err.message.includes('fetch') || err.message.includes('NetworkError') || err.message.includes('Failed to fetch'))) {
             throw new Error("Não foi possível conectar ao servidor. Verifique sua conexão com a internet e tente novamente.");
         }

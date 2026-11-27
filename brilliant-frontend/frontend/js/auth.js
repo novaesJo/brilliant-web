@@ -12,10 +12,12 @@ const Auth = {
     mode: 'login', // 'login' | 'signup'
     _modulesBootstrapped: false,
     _bootstrapPromise: null,
+    _handlingUnauthorized: false,
 
     async init() {
         if (!window.supabase || !window.supabase.createClient) {
             console.error('Supabase JS SDK não carregado.');
+            if (typeof esconderLoading === 'function') esconderLoading();
             return false;
         }
 
@@ -25,12 +27,19 @@ const Auth = {
         const { data } = await this.client.auth.getSession();
         this.session = data?.session || null;
 
-        this.client.auth.onAuthStateChange(async (_event, newSession) => {
+        this.client.auth.onAuthStateChange(async (event, newSession) => {
+            if (event === 'INITIAL_SESSION') return;
+
+            const hadSession = Boolean(this.session);
             this.session = newSession;
+
             if (newSession) {
-                this.showApp();
-                await this.bootstrapAppModules();
+                if (!hadSession || !this._modulesBootstrapped) {
+                    this.showApp();
+                    await this.bootstrapAppModules();
+                }
             } else {
+                this._modulesBootstrapped = false;
                 this.showAuthGate();
             }
         });
@@ -184,6 +193,9 @@ const Auth = {
     },
 
     showAuthGate() {
+        if (typeof esconderLoading === 'function') {
+            esconderLoading();
+        }
         const gate = document.getElementById('auth-gate');
         const header = document.querySelector('.app-header');
         const main = document.querySelector('.main-content');
@@ -212,6 +224,10 @@ const Auth = {
     },
 
     async _runBootstrapAppModules() {
+        if (!this.session) {
+            if (typeof esconderLoading === 'function') esconderLoading();
+            return;
+        }
         if (typeof mostrarLoading === 'function') {
             mostrarLoading();
         }
@@ -227,31 +243,35 @@ const Auth = {
                 if (adminTab) adminTab.style.display = 'none';
             }
 
+            // Se a sessão caiu (ex: 401 no getProfile), aborta sem disparar cascata
+            if (!this.session) {
+                return;
+            }
+
             if (this._modulesBootstrapped) {
-                if (window.Dashboard) await Dashboard.loadMetrics();
-                if (window.Clients) await Clients.loadClients();
-                if (window.Orders) await Orders.loadOrders();
-                if (window.Calendar) await Calendar.loadEvents();
-                if (this.profile?.role === 'admin' && window.Admin) await Admin.loadOverview();
+                await Promise.allSettled([
+                    window.Dashboard ? Dashboard.loadMetrics() : Promise.resolve(),
+                    window.Clients ? Clients.loadClients() : Promise.resolve(),
+                    window.Orders ? Orders.loadOrders() : Promise.resolve(),
+                    window.Calendar ? Calendar.loadEvents() : Promise.resolve(),
+                    (this.profile?.role === 'admin' && window.Admin) ? Admin.loadOverview() : Promise.resolve()
+                ]);
                 return;
             }
             this._modulesBootstrapped = true;
 
-            if (window.Clients) {
-                try { await Clients.init(); } catch (e) { console.warn('Clients init:', e); }
-            }
-            if (window.Orders) {
-                try { await Orders.init(); } catch (e) { console.warn('Orders init:', e); }
-            }
-            if (window.Dashboard) {
-                try { await Dashboard.init(); } catch (e) { console.warn('Dashboard init:', e); }
-            }
-            if (window.Calendar) {
-                try { await Calendar.init(); } catch (e) { console.warn('Calendar init:', e); }
-            }
-            if (this.profile?.role === 'admin' && window.Admin) {
-                try { await Admin.init(); } catch (e) { console.warn('Admin init:', e); }
-            }
+            const safeInit = (name, fn) => {
+                if (!fn) return Promise.resolve();
+                return Promise.resolve().then(() => fn()).catch((e) => console.warn(`${name} init:`, e));
+            };
+
+            await Promise.allSettled([
+                safeInit('Clients', window.Clients ? () => Clients.init() : null),
+                safeInit('Orders', window.Orders ? () => Orders.init() : null),
+                safeInit('Dashboard', window.Dashboard ? () => Dashboard.init() : null),
+                safeInit('Calendar', window.Calendar ? () => Calendar.init() : null),
+                safeInit('Admin', (this.profile?.role === 'admin' && window.Admin) ? () => Admin.init() : null)
+            ]);
         } finally {
             if (typeof esconderLoading === 'function') {
                 esconderLoading();
@@ -260,12 +280,19 @@ const Auth = {
     },
 
     async handleUnauthorized() {
-        if (this.client) {
-            await this.client.auth.signOut();
+        if (this._handlingUnauthorized) return;
+        this._handlingUnauthorized = true;
+        try {
+            this.session = null;
+            this._modulesBootstrapped = false;
+            if (this.client) {
+                await this.client.auth.signOut();
+            }
+            this.showAuthGate();
+            Utils.showToast('Sua sessão expirou. Faça login novamente.', 'warning');
+        } finally {
+            this._handlingUnauthorized = false;
         }
-        this.session = null;
-        this.showAuthGate();
-        Utils.showToast('Sua sessão expirou. Faça login novamente.', 'warning');
     },
 
     async logout() {
