@@ -132,11 +132,26 @@
             if (options.body && !(options.body instanceof FormData) && !headers.has('Content-Type')) {
                 headers.set('Content-Type', 'application/json');
             }
-            const res = await fetch(`${API_BASE}${endpoint}`, { ...options, headers });
-            if (res.status === 401) throw new Error('Sessão expirada.');
-            const json = await res.json().catch(() => null);
-            if (!res.ok) throw new Error((json && json.error) || 'Erro ao comunicar com o servidor.');
-            return json;
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? 45000);
+            try {
+                const res = await fetch(`${API_BASE}${endpoint}`, {
+                    ...options,
+                    headers,
+                    signal: options.signal || controller.signal
+                });
+                if (res.status === 401) throw new Error('Sessão expirada. Faça login novamente.');
+                const json = await res.json().catch(() => null);
+                if (!res.ok) throw new Error((json && json.error) || 'Erro ao comunicar com o servidor.');
+                return json;
+            } catch (err) {
+                if (err.name === 'AbortError') {
+                    throw new Error('Servidor demorou para responder. Tente novamente em instantes.');
+                }
+                throw err;
+            } finally {
+                clearTimeout(timer);
+            }
         },
 
         async getDashboardMetrics() {
