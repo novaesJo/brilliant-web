@@ -908,6 +908,17 @@ body {
     font-size: 0.82rem;
     font-weight: 600;
     color: var(--text-pure-white);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.stage-inline-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--text-secondary);
 }
 
 .col-badge {

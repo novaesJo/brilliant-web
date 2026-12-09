@@ -1,5 +1,5 @@
 /* Service Worker básico para cache do App Shell (PWA Brilliant Mobile) */
-const CACHE_NAME = 'brilliant-mobile-v2';
+const CACHE_NAME = 'brilliant-mobile-v4';
 const APP_SHELL = [
     './',
     './index.html',
