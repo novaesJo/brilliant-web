@@ -21,6 +21,7 @@ const Orders = {
     ],
 
     productsList: [],
+    selectingItemIndex: null,
 
     async init() {
         this.bindEvents();
@@ -503,8 +504,9 @@ const Orders = {
             const detailsInput = card.querySelector('.sneaker-details-input');
 
             const pid = productSelect ? parseInt(productSelect.value) : (this.productsList[0]?.id || 1);
-            const selectedOpt = productSelect ? productSelect.options[productSelect.selectedIndex] : null;
-            const serviceName = selectedOpt ? selectedOpt.getAttribute('data-name') : 'Limpeza Completa';
+            const selectedOpt = productSelect && productSelect.options ? productSelect.options[productSelect.selectedIndex] : null;
+            const prodObj = (this.productsList || []).find(p => p.id === pid);
+            const serviceName = (selectedOpt ? selectedOpt.getAttribute('data-name') : productSelect?.getAttribute('data-name')) || prodObj?.name || 'Limpeza Completa';
 
             items.push({
                 brand: brandInput ? brandInput.value.trim() : '',
@@ -552,11 +554,9 @@ const Orders = {
 
         container.innerHTML = this.sneakerItemsInModal.map((item, idx) => {
             const currentProdId = item.product_id || defaultProdId;
-            const productOptions = (this.productsList || []).map(p => `
-                <option value="${p.id}" data-name="${p.name}" data-price="${p.price}" ${p.id === currentProdId ? 'selected' : ''}>
-                    ${p.name} (R$ ${p.price.toFixed(2).replace('.', ',')})
-                </option>
-            `).join('');
+            const selectedProd = (this.productsList || []).find(p => p.id === currentProdId)
+                || (this.productsList && this.productsList[0])
+                || { id: currentProdId, name: item.service_name || 'Limpeza Completa', price: 35.0 };
 
             return `
             <div class="sneaker-item-card" data-index="${idx}">
@@ -569,7 +569,7 @@ const Orders = {
                 <div class="sneaker-grid-fields" style="grid-template-columns: 1fr 1fr 1.3fr;">
                     <div class="form-group" style="margin-bottom: 0;">
                         <label class="form-label">Marca *</label>
-                        <input type="text" class="form-input sneaker-brand-input" placeholder="Ex: Nike Air Force, Adidas, Vans..." value="${item.brand || ''}" required oninput="Orders.syncItemsAndRecalculate()">
+                        <input type="text" class="form-input sneaker-brand-input" placeholder="Ex: Nike Air Force, Adidas, Vans..." value="${Utils.escapeHtml(item.brand || '')}" required oninput="Orders.syncItemsAndRecalculate()">
                     </div>
                     <div class="form-group" style="margin-bottom: 0;">
                         <label class="form-label">Cor Principal *</label>
@@ -580,13 +580,18 @@ const Orders = {
                     </div>
                     <div class="form-group" style="margin-bottom: 0;">
                         <label class="form-label">Produto / Serviço</label>
-                        <select class="form-select sneaker-product-select" onchange="Orders.syncItemsAndRecalculate()">
-                            ${productOptions}
-                        </select>
+                        <input type="hidden" class="sneaker-product-select" value="${selectedProd.id}" data-name="${Utils.escapeHtml(selectedProd.name)}">
+                        <button type="button" class="sneaker-product-picker-btn" onclick="Orders.openProductModal({ selectForItemIndex: ${idx} })" title="Selecionar serviço cadastrado ou cadastrar novo">
+                            <span class="sneaker-product-picker-info">
+                                <span class="sneaker-product-picker-name">${Utils.escapeHtml(selectedProd.name)}</span>
+                                <span class="sneaker-product-picker-price">${Utils.formatCurrency(selectedProd.price)}</span>
+                            </span>
+                            <span class="sneaker-product-picker-caret">Alterar ▾</span>
+                        </button>
                     </div>
                 </div>
                 <div class="form-group" style="margin-top: 0.6rem; margin-bottom: 0;">
-                    <input type="text" class="form-input sneaker-details-input" placeholder="Detalhes adicionais (opcional, ex: camurça, solado encardido)" value="${item.details || ''}" oninput="Orders.syncItemsAndRecalculate()">
+                    <input type="text" class="form-input sneaker-details-input" placeholder="Detalhes adicionais (opcional, ex: camurça, solado encardido)" value="${Utils.escapeHtml(item.details || '')}" oninput="Orders.syncItemsAndRecalculate()">
                 </div>
             </div>
             `;
@@ -648,7 +653,7 @@ const Orders = {
                 <div class="promo-rules" style="flex: 1;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
                         <strong style="color: var(--text-pure-white);">Resumo & Promoções Aplicadas:</strong>
-                        <button type="button" class="btn-secondary" style="font-size: 0.72rem; padding: 0.2rem 0.5rem;" onclick="Orders.openProductModal()">⚙️ Gerenciar Produtos</button>
+                        <button type="button" class="btn-secondary" style="font-size: 0.72rem; padding: 0.2rem 0.5rem;" onclick="Orders.openProductModal({ fromOrderModal: true })">🏷️ Gerenciar / Cadastrar</button>
                     </div>
                     ${promoBreakdownHtml.join('')}
                     ${totalEconomy > 0 ? `<div style="color: #10B981; font-weight: 700; font-size: 0.8rem; margin-top: 0.3rem;">Economia total de ${Utils.formatCurrency(totalEconomy)}!</div>` : ''}
@@ -1082,8 +1087,50 @@ const Orders = {
         }
     },
 
-    openProductModal() {
+    async openProductModal(options = {}) {
+        const isOrderModalOpen = document.getElementById('order-modal')?.classList.contains('active');
+        if (isOrderModalOpen) {
+            this.sneakerItemsInModal = this.collectSneakerItemsFromDOM();
+        }
+
+        if (!this.productsList || this.productsList.length === 0) {
+            await this.loadProducts();
+        }
+
+        if (typeof options.selectForItemIndex === 'number') {
+            this.selectingItemIndex = options.selectForItemIndex;
+        } else if (options.fromOrderModal && isOrderModalOpen && this.sneakerItemsInModal.length > 0) {
+            this.selectingItemIndex = this.sneakerItemsInModal.length - 1;
+        } else {
+            this.selectingItemIndex = null;
+        }
+
+        const selectionBanner = document.getElementById('product-modal-selection-banner');
+        const selectionText = document.getElementById('product-modal-selection-text');
+        if (selectionBanner && selectionText) {
+            if (this.selectingItemIndex !== null) {
+                selectionText.textContent = `Selecionando serviço para o Par de Tênis #${this.selectingItemIndex + 1}. Clique em um serviço abaixo ou cadastre um novo.`;
+                selectionBanner.style.display = 'flex';
+            } else {
+                selectionBanner.style.display = 'none';
+            }
+        }
+
+        this.resetProductForm();
         this.renderProductsList();
+
+        const modal = document.getElementById('product-modal');
+        modal?.classList.add('active');
+        const modalBody = modal?.querySelector('.modal-body');
+        if (modalBody) modalBody.scrollTop = 0;
+    },
+
+    closeProductModal() {
+        document.getElementById('product-modal')?.classList.remove('active');
+        this.selectingItemIndex = null;
+    },
+
+    resetProductForm() {
         const idInput = document.getElementById('product-form-id');
         if (idInput) idInput.value = '';
         const nameInput = document.getElementById('product-form-name');
@@ -1098,32 +1145,73 @@ const Orders = {
         if (promoPriceInput) promoPriceInput.value = '';
         const titleEl = document.getElementById('product-form-title');
         if (titleEl) titleEl.textContent = 'Cadastrar Novo Produto / Serviço';
-
-        document.getElementById('product-modal')?.classList.add('active');
-    },
-
-    closeProductModal() {
-        document.getElementById('product-modal')?.classList.remove('active');
+        const submitBtn = document.getElementById('product-form-submit-btn');
+        if (submitBtn) {
+            submitBtn.textContent = this.selectingItemIndex !== null ? 'Salvar e Selecionar' : 'Salvar Serviço';
+        }
     },
 
     renderProductsList() {
-        const container = document.getElementById('products-table-body');
+        const container = document.getElementById('products-list-container');
         if (!container) return;
         const prods = this.productsList || [];
 
-        container.innerHTML = prods.map(p => `
-            <tr>
-                <td><strong>${Utils.escapeHtml(p.name)}</strong><br><small style="color: var(--text-muted);">${Utils.escapeHtml(p.description || '')}</small></td>
-                <td><strong>${Utils.formatCurrency(p.price)}</strong></td>
-                <td>${p.promo_min_qty && p.promo_price ? `A partir de <strong>${p.promo_min_qty} un.</strong>: <strong>${Utils.formatCurrency(p.promo_price)}</strong> cada` : '<span style="color: var(--text-muted);">Sem promoção</span>'}</td>
-                <td>
-                    <div style="display: flex; gap: 0.35rem;">
-                        <button type="button" class="btn-icon-subtle" title="Editar" aria-label="Editar Produto" onclick="Orders.editProduct(${p.id})">${Utils.icons.edit}</button>
-                        <button type="button" class="btn-icon-subtle" style="color: #ef4444;" title="Excluir" aria-label="Excluir Produto" onclick="Orders.deleteProduct(${p.id})">${Utils.icons.trash}</button>
+        const countBadge = document.getElementById('products-count-badge');
+        if (countBadge) {
+            countBadge.textContent = `${prods.length} ${prods.length === 1 ? 'serviço' : 'serviços'}`;
+        }
+
+        if (prods.length === 0) {
+            container.innerHTML = `<div class="product-empty-state">Nenhum serviço cadastrado ainda. Utilize o quadro abaixo para cadastrar.</div>`;
+            return;
+        }
+
+        const isSelectionMode = this.selectingItemIndex !== null;
+        const activeProductId = isSelectionMode
+            ? this.sneakerItemsInModal?.[this.selectingItemIndex]?.product_id
+            : null;
+
+        container.innerHTML = prods.map(p => {
+            const isSelected = isSelectionMode && p.id === activeProductId;
+            const promoHtml = p.promo_min_qty && p.promo_price
+                ? `Promoção: a partir de <strong>${p.promo_min_qty} un.</strong> por <strong>${Utils.formatCurrency(p.promo_price)}</strong> cada`
+                : 'Sem regra de promoção';
+
+            return `
+            <div class="product-service-item ${isSelectionMode ? 'is-selectable' : ''} ${isSelected ? 'is-selected' : ''}" ${isSelectionMode ? `onclick="Orders.selectProductForOrder(${p.id})"` : ''}>
+                <div class="product-service-main">
+                    <div class="product-service-title-row">
+                        <span class="product-service-name">${Utils.escapeHtml(p.name)}</span>
+                        <span class="product-service-price">${Utils.formatCurrency(p.price)}</span>
                     </div>
-                </td>
-            </tr>
-        `).join('');
+                    ${p.description ? `<div class="product-service-desc">${Utils.escapeHtml(p.description)}</div>` : ''}
+                    <div class="product-service-promo">${promoHtml}</div>
+                </div>
+                <div class="product-service-actions">
+                    ${isSelectionMode ? `
+                        <button type="button" class="btn-select-service ${isSelected ? 'selected' : ''}" onclick="event.stopPropagation(); Orders.selectProductForOrder(${p.id})">
+                            ${isSelected ? '✓ Selecionado' : 'Selecionar'}
+                        </button>
+                    ` : ''}
+                    <button type="button" class="btn-icon-subtle" title="Editar" aria-label="Editar Produto" onclick="event.stopPropagation(); Orders.editProduct(${p.id})">${Utils.icons.edit}</button>
+                    <button type="button" class="btn-icon-subtle" style="color: #ef4444;" title="Excluir" aria-label="Excluir Produto" onclick="event.stopPropagation(); Orders.deleteProduct(${p.id})">${Utils.icons.trash}</button>
+                </div>
+            </div>
+            `;
+        }).join('');
+    },
+
+    selectProductForOrder(productId) {
+        const prod = (this.productsList || []).find(p => p.id === productId);
+        if (!prod) return;
+
+        if (this.selectingItemIndex !== null && this.sneakerItemsInModal[this.selectingItemIndex]) {
+            this.sneakerItemsInModal[this.selectingItemIndex].product_id = prod.id;
+            this.sneakerItemsInModal[this.selectingItemIndex].service_name = prod.name;
+            this.renderSneakerItemsInModal();
+            Utils.showToast(`Serviço "${prod.name}" selecionado!`);
+            this.closeProductModal();
+        }
     },
 
     editProduct(id) {
@@ -1136,6 +1224,9 @@ const Orders = {
         document.getElementById('product-form-promo-min').value = prod.promo_min_qty || '';
         document.getElementById('product-form-promo-price').value = prod.promo_price || '';
         document.getElementById('product-form-title').textContent = `Editar Produto: ${prod.name}`;
+        const submitBtn = document.getElementById('product-form-submit-btn');
+        if (submitBtn) submitBtn.textContent = 'Salvar Alterações';
+        document.getElementById('product-form-title')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     },
 
     async saveProductForm() {
@@ -1166,29 +1257,40 @@ const Orders = {
             promo_price: promo_pr
         };
 
+        const isOrderModalOpen = document.getElementById('order-modal')?.classList.contains('active');
+        if (isOrderModalOpen) {
+            this.sneakerItemsInModal = this.collectSneakerItemsFromDOM();
+        }
+
         try {
+            let createdProduct = null;
             if (idVal) {
                 const updated = await API.updateProduct(idVal, payload);
                 const idx = this.productsList.findIndex(p => p.id === parseInt(idVal));
                 if (idx >= 0) this.productsList[idx] = updated;
             } else {
-                const created = await API.createProduct(payload);
-                this.productsList.push(created);
+                createdProduct = await API.createProduct(payload);
+                this.productsList.push(createdProduct);
             }
 
             localStorage.setItem('sneakerclean_custom_products', JSON.stringify(this.productsList));
-            Utils.showToast("Produto salvo com sucesso!");
             this.renderProductsList();
-            this.renderSneakerItemsInModal();
 
-            // Limpar formulário
-            document.getElementById('product-form-id').value = '';
-            document.getElementById('product-form-name').value = '';
-            document.getElementById('product-form-price').value = '';
-            document.getElementById('product-form-desc').value = '';
-            document.getElementById('product-form-promo-min').value = '2';
-            document.getElementById('product-form-promo-price').value = '';
-            document.getElementById('product-form-title').textContent = 'Cadastrar Novo Produto / Serviço';
+            if (createdProduct && this.selectingItemIndex !== null && this.sneakerItemsInModal[this.selectingItemIndex]) {
+                this.sneakerItemsInModal[this.selectingItemIndex].product_id = createdProduct.id;
+                this.sneakerItemsInModal[this.selectingItemIndex].service_name = createdProduct.name;
+                this.renderSneakerItemsInModal();
+                Utils.showToast(`Serviço "${createdProduct.name}" cadastrado e selecionado!`);
+                this.closeProductModal();
+                return;
+            }
+
+            if (isOrderModalOpen) {
+                this.renderSneakerItemsInModal();
+            }
+
+            Utils.showToast("Produto salvo com sucesso!");
+            this.resetProductForm();
         } catch (err) {
             Utils.showToast(err.message, "danger");
         }
@@ -1205,9 +1307,22 @@ const Orders = {
             await API.deleteProduct(id);
             this.productsList = (this.productsList || []).filter(p => p.id !== id);
             localStorage.setItem('sneakerclean_custom_products', JSON.stringify(this.productsList));
+
+            const isOrderModalOpen = document.getElementById('order-modal')?.classList.contains('active');
+            if (isOrderModalOpen) {
+                this.sneakerItemsInModal = this.collectSneakerItemsFromDOM();
+                const fallbackProd = this.productsList[0];
+                this.sneakerItemsInModal = this.sneakerItemsInModal.map(item => {
+                    if (item.product_id === id && fallbackProd) {
+                        return { ...item, product_id: fallbackProd.id, service_name: fallbackProd.name };
+                    }
+                    return item;
+                });
+                this.renderSneakerItemsInModal();
+            }
+
             Utils.showToast("Produto excluído!");
             this.renderProductsList();
-            this.renderSneakerItemsInModal();
         } catch (err) {
             Utils.showToast(err.message, "danger");
         }

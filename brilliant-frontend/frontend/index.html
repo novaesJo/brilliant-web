@@ -606,11 +606,11 @@
                     </div>
 
                     <!-- Produtos / Serviços Dinâmicos -->
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; gap: 0.5rem; flex-wrap: wrap;">
                         <label class="form-label" style="margin-bottom: 0;">Produtos / Serviços *</label>
                         <div style="display: flex; gap: 8px;">
-                            <button type="button" class="btn-secondary" style="font-size: 0.8rem; padding: 0.35rem 0.75rem;" onclick="Orders.openProductModal()">
-                                ⚙️ Gerenciar Serviços
+                            <button type="button" class="btn-secondary" style="font-size: 0.8rem; padding: 0.35rem 0.75rem;" onclick="Orders.openProductModal({ fromOrderModal: true })">
+                                🏷️ Serviços / Cadastrar Novo
                             </button>
                             <button type="button" class="btn-secondary" style="font-size: 0.8rem; padding: 0.35rem 0.75rem;" onclick="Orders.addSneakerItemRow()">
                                 + Adicionar Produto
@@ -902,37 +902,36 @@
     <div class="modal-overlay" id="product-modal">
         <div class="modal-dialog modal-lg">
             <div class="modal-header">
-                <div class="modal-title" style="color: #eff6ff;"><span>🏷️</span> Gestão de Serviços & Promoções</div>
+                <div class="modal-title"><span>🏷️</span> Gestão de Serviços & Promoções</div>
                 <button class="modal-close-btn" onclick="Orders.closeProductModal()">✕</button>
             </div>
-            <div class="modal-body" style="max-height: 80vh; overflow-y: scroll;">
-                <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 0.5rem;">
+            <div class="modal-body">
+                <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0;">
                     Cadastre novos tipos de limpezas e serviços, definindo valor base e regras de promoção por quantidade (ex: ao pedir X unidades, cada uma sai por Y).
                 </p>
 
-                <!-- Tabela de Produtos Cadastrados -->
-                <div class="table-responsive" style="margin-bottom: 1.5rem;">
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>Serviço / Produto</th>
-                                <th>Valor Base</th>
-                                <th>Regra de Promoção</th>
-                                <th>Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody id="products-table-body">
-                            <!-- Inserido dinamicamente via orders.js -->
-                        </tbody>
-                    </table>
+                <!-- Banner contextual ao selecionar serviço para um item do Novo Pedido -->
+                <div id="product-modal-selection-banner" class="product-selection-banner" style="display: none;">
+                    <span id="product-modal-selection-text">Selecione um serviço cadastrado ou cadastre um novo abaixo.</span>
                 </div>
 
-                <!-- Formulário de Criação / Edição -->
-                <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: var(--radius-md); padding: 1.2rem;">
-                    <h4 id="product-form-title" style="color: #eff6ff; font-size: 1rem; margin-bottom: 1rem; font-weight: 600;">Cadastrar Novo Produto / Serviço</h4>
+                <!-- Quadro 1: Serviços Cadastrados -->
+                <div class="product-modal-card">
+                    <div class="product-modal-card-header">
+                        <h4 class="product-modal-card-title">Serviços Cadastrados</h4>
+                        <span id="products-count-badge" class="product-count-badge">0</span>
+                    </div>
+                    <div id="products-list-container" class="products-cards-list">
+                        <!-- Inserido dinamicamente via orders.js -->
+                    </div>
+                </div>
+
+                <!-- Quadro 2: Formulário de Criação / Edição -->
+                <div class="product-modal-card">
+                    <h4 id="product-form-title" class="product-modal-card-title" style="margin-bottom: 1rem;">Cadastrar Novo Produto / Serviço</h4>
                     <form onsubmit="event.preventDefault(); Orders.saveProductForm();">
                         <input type="hidden" id="product-form-id">
-                        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin-bottom: 0.8rem;">
+                        <div class="product-form-row-top">
                             <div class="form-group" style="margin-bottom: 0;">
                                 <label class="form-label">Nome do Serviço / Produto *</label>
                                 <input type="text" id="product-form-name" class="form-input" placeholder="Ex: Limpeza Completa, Camurça Especial, etc." required>
@@ -948,7 +947,7 @@
                             <input type="text" id="product-form-desc" class="form-input" placeholder="Ex: Higienização profunda do tecido, entressola e cadarços">
                         </div>
 
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; background: rgba(0, 102, 255, 0.06); padding: 0.8rem; border-radius: var(--radius-sm); border: 1px solid rgba(0, 102, 255, 0.15);">
+                        <div class="product-promo-box">
                             <div class="form-group" style="margin-bottom: 0;">
                                 <label class="form-label" style="font-size: 0.8rem;">Promoção: a partir de quantas unidades?</label>
                                 <input type="number" id="product-form-promo-min" class="form-input" placeholder="Ex: 2" value="2">
@@ -960,8 +959,8 @@
                         </div>
 
                         <div style="display: flex; justify-content: flex-end; gap: 0.6rem;">
-                            <button type="button" class="btn-secondary" onclick="Orders.openProductModal()">Limpar / Novo</button>
-                            <button type="submit" class="btn-primary">Salvar Serviço</button>
+                            <button type="button" class="btn-secondary" onclick="Orders.resetProductForm()">Limpar / Novo</button>
+                            <button type="submit" id="product-form-submit-btn" class="btn-primary">Salvar Serviço</button>
                         </div>
                     </form>
                 </div>
