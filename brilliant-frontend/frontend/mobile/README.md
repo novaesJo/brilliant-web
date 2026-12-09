@@ -12,13 +12,14 @@ frontend/
 │   ├── index.html              # Shell semântico, Tab Bar, FAB e Bottom Sheet
 │   ├── manifest.webmanifest    # Manifesto PWA instalável
 │   ├── sw.js                   # Service Worker (cache do app shell)
+│   ├── assets/                 # Logos otimizadas em WebP (2KB - 7KB)
 │   ├── css/
 │   │   ├── tokens.css / .min.css   # Tokens de design centralizados (Dark/Light + Status WCAG AA)
 │   │   └── mobile.css / .min.css   # Estilos mobile-first (360px -> 480px -> 768px)
 │   └── js/
 │       ├── mock-data.js        # Dados fictícios realistas + Estado Vazio (fácil remoção)
 │       ├── api-bridge.js       # Integração com Backend Flask + Supabase Auth
-│       └── app.js / .min.js    # Controlador, Wizard, Pull-to-Refresh e Bottom Sheets
+│       └── app.js / .min.js    # Controlador, Wizard em chips, Serviços, WhatsApp, Auditoria e Bottom Sheets
 └── mobile-preview/             # Site Simulador (separado)
     ├── index.html              # Moldura iOS / Android com controles
     ├── style.css               # Estilos do simulador e responsividade (<= 480px tela cheia)

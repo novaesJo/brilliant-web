@@ -556,11 +556,9 @@ body.privacy-mode .sensitive-value {
     gap: var(--space-2);
     overflow-x: auto;
     scroll-snap-type: x proximity;
-    padding: 2px 0 6px;
+    padding: 2px 16px 6px 0;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
-    mask-image: linear-gradient(90deg, #000 90%, transparent 100%);
-    -webkit-mask-image: linear-gradient(90deg, #000 90%, transparent 100%);
 }
 
 .m-chips-scroll::-webkit-scrollbar {
@@ -571,7 +569,7 @@ body.privacy-mode .sensitive-value {
     flex: 0 0 auto;
     scroll-snap-align: start;
     min-height: var(--touch-min);
-    padding: 0.5rem 1rem;
+    padding: 0.5rem 0.8rem;
     border-radius: var(--radius-pill);
     border: 1px solid var(--border-subtle);
     background: var(--bg-pill-inactive);
@@ -1061,6 +1059,49 @@ body.privacy-mode .sensitive-value {
 .m-autocomplete-item.selected {
     border-color: var(--blue-accent);
     background: var(--blue-glow);
+}
+
+/* Chips de Seleção de Serviço / Status (sem dropdowns pequenos) */
+.m-chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.m-chip-group .m-chip {
+    flex: 1 1 calc(50% - var(--space-2));
+    justify-content: space-between;
+    white-space: normal;
+    text-align: left;
+    padding: 0.6rem 0.85rem;
+}
+
+.m-whatsapp-box {
+    background: var(--bg-inset);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--text-primary);
+    line-height: 1.5;
+    white-space: pre-wrap;
+}
+
+.m-cal-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border-subtle);
+    font-size: var(--text-xs);
+    color: var(--text-secondary);
+}
+
+.m-cal-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 }
 
 /* ==========================================================================

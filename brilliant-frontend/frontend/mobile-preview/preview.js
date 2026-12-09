@@ -16,9 +16,29 @@
     let demoMode = 'demo'; // 'demo' | 'empty'
 
     function updateFrameSize() {
+        if (window.innerWidth <= 480) {
+            frame.style.width = '';
+            frame.style.height = '';
+            frame.style.transform = '';
+            return;
+        }
+
         const [w, h] = sizeSelect.value.split('x').map(Number);
-        frame.style.width = `${isLandscape ? h : w}px`;
-        frame.style.height = `${isLandscape ? w : h}px`;
+        const targetW = isLandscape ? h : w;
+        const targetH = isLandscape ? w : h;
+        const borderTotal = currentOS === 'android' ? 20 : 24;
+        const chromeHeight = 56; // statusbar (36px) + homebar (20px)
+        const frameW = targetW + borderTotal;
+        const frameH = targetH + chromeHeight + borderTotal;
+
+        frame.style.width = `${frameW}px`;
+        frame.style.height = `${frameH}px`;
+
+        const stage = document.querySelector('.sim-stage');
+        const availW = (stage ? stage.clientWidth : window.innerWidth) - 24;
+        const availH = (stage ? stage.clientHeight : window.innerHeight - 64) - 20;
+        const scale = Math.min(1, availW / frameW, availH / frameH);
+        frame.style.transform = scale < 1 ? `scale(${scale.toFixed(3)})` : '';
     }
 
     function postToApp(msg) {
@@ -26,6 +46,13 @@
             iframe.contentWindow.postMessage(msg, '*');
         }
     }
+
+    iframe.addEventListener('load', () => {
+        postToApp({ type: 'brilliant:set-theme', theme: currentTheme });
+        postToApp({ type: 'brilliant:set-demo-mode', mode: demoMode });
+    });
+
+    window.addEventListener('resize', updateFrameSize);
 
     osBtns.forEach(btn => {
         btn.addEventListener('click', () => {

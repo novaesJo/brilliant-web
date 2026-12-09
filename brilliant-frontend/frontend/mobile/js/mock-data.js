@@ -251,7 +251,32 @@
                     pending_count: pendingOrders.length,
                     daily_chart: dailyChart
                 },
-                pipeline
+                pipeline,
+                sneaker_stats: this.getSneakerStats(),
+                recent_orders: this.orders.slice(0, 4)
+            };
+        },
+
+        getSneakerStats() {
+            const colorCounts = { Branco: 0, Colorido: 0 };
+            const brandCounts = {};
+            this.orders.forEach(o => {
+                (o.items || []).forEach(it => {
+                    const c = (it.color_type || '').toLowerCase() === 'branco' ? 'Branco' : 'Colorido';
+                    colorCounts[c] += 1;
+                    const brand = (it.brand || 'Outro').split(' ')[0];
+                    brandCounts[brand] = (brandCounts[brand] || 0) + 1;
+                });
+            });
+            return {
+                colors: [
+                    { color_type: 'Branco', count: colorCounts.Branco },
+                    { color_type: 'Colorido', count: colorCounts.Colorido }
+                ],
+                top_brands: Object.entries(brandCounts)
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 4)
+                    .map(([brand, count]) => ({ brand, count }))
             };
         },
 

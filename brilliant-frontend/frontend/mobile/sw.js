@@ -1,5 +1,5 @@
 /* Service Worker básico para cache do App Shell (PWA Brilliant Mobile) */
-const CACHE_NAME = 'brilliant-mobile-v1';
+const CACHE_NAME = 'brilliant-mobile-v2';
 const APP_SHELL = [
     './',
     './index.html',
@@ -8,9 +8,9 @@ const APP_SHELL = [
     './js/mock-data.js',
     './js/api-bridge.js',
     './js/app.min.js',
-    '../assets/favicon.png',
-    '../assets/logo-white.png',
-    '../assets/logo-dark-blue.png'
+    './assets/favicon.webp',
+    './assets/logo-white.webp',
+    './assets/logo-dark-blue.webp'
 ];
 
 self.addEventListener('install', (event) => {

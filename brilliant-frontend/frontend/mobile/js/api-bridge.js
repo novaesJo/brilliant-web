@@ -231,6 +231,62 @@
             return this._request('/api/products');
         },
 
+        async createProduct(data) {
+            if (this.demoMode) {
+                const novo = { id: Date.now() % 10000, ...data };
+                global.BrilliantMock.products.push(novo);
+                return novo;
+            }
+            return this._request('/api/products', { method: 'POST', body: JSON.stringify(data) });
+        },
+
+        async updateProduct(id, data) {
+            if (this.demoMode) {
+                const p = global.BrilliantMock.products.find(x => x.id === id);
+                if (p) Object.assign(p, data);
+                return p;
+            }
+            return this._request(`/api/products/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+        },
+
+        async deleteProduct(id) {
+            if (this.demoMode) {
+                global.BrilliantMock.products = global.BrilliantMock.products.filter(x => x.id !== id);
+                return { ok: true };
+            }
+            return this._request(`/api/products/${id}`, { method: 'DELETE' });
+        },
+
+        async getClient(id) {
+            if (this.demoMode) {
+                const client = global.BrilliantMock.clients.find(c => c.id === id);
+                const orders = global.BrilliantMock.orders.filter(o => Number(o.client_id) === Number(id));
+                return { ...client, orders };
+            }
+            return this._request(`/api/clients/${id}`);
+        },
+
+        async updateOrderAudit(id, auditData) {
+            if (this.demoMode) {
+                const o = global.BrilliantMock.orders.find(x => x.id === id);
+                if (o) Object.assign(o, auditData);
+                return o;
+            }
+            return this._request(`/api/orders/${id}/audit`, { method: 'PUT', body: JSON.stringify(auditData) });
+        },
+
+        async getWhatsAppInfo(id) {
+            if (this.demoMode) {
+                const o = global.BrilliantMock.orders.find(x => x.id === id);
+                const p = global.BrilliantMock.profile;
+                return {
+                    phone: o?.client_phone || '',
+                    message: `Olá ${o?.client_name}! Seu pedido #${o?.id} na Brilliant está no status: ${o?.status}. Valor: ${MobileUtils.formatCurrency(o?.total_price)}. Chave PIX: ${p.pix_key} (${p.pix_holder}).`
+                };
+            }
+            return this._request(`/api/orders/${id}/whatsapp`);
+        },
+
         async createOrder(payload) {
             if (this.demoMode) {
                 const client = global.BrilliantMock.clients.find(c => String(c.id) === String(payload.client_id));
