@@ -1133,6 +1133,29 @@ body.privacy-mode .sensitive-value {
     transform: scale(0.98);
 }
 
+.m-menu-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+}
+
+.m-menu-item.m-menu-danger {
+    color: var(--danger);
+}
+
+.m-menu-item.m-menu-danger .m-menu-icon {
+    color: var(--danger);
+}
+
+.m-inline-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
 /* ==========================================================================
    ESTADOS VAZIOS, SKELETON & TOASTS
    ========================================================================== */
@@ -1199,6 +1222,23 @@ body.privacy-mode .sensitive-value {
     font-weight: 600;
     animation: m-fade-in 0.2s ease;
 }
+
+.m-toast-inner {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.m-toast-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.m-toast-icon.is-success { color: var(--status-pago); }
+.m-toast-icon.is-danger { color: var(--danger); }
+.m-toast-icon.is-warning { color: var(--status-aguardando); }
+.m-toast-icon.is-info { color: var(--blue-light); }
 
 /* Tela de Login Mobile */
 .m-auth-gate {

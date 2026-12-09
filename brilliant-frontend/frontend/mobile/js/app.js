@@ -5,13 +5,35 @@
 (function (global) {
     'use strict';
 
+    const ICONS = {
+        sun: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>',
+        moon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>',
+        tag: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>',
+        user: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>',
+        shield: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>',
+        logout: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>',
+        message: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>',
+        edit: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>',
+        arrowLeft: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>',
+        creditCard: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>',
+        trash: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>',
+        grid: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>',
+        clock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>',
+        creditCardSm: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>',
+        droplets: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>',
+        wind: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path></svg>',
+        checkCircle: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>',
+        check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+        pkg: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>'
+    };
+
     const STAGES = [
-        { key: 'Aguardando pagamento', short: 'Aguardando', cls: 'aguardando', color: 'var(--status-aguardando)', icon: '⏳' },
-        { key: 'Pagamento realizado', short: 'Pago', cls: 'pago', color: 'var(--status-pago)', icon: '💳' },
-        { key: 'Lavando', short: 'Lavando', cls: 'lavando', color: 'var(--status-lavando)', icon: '🧼' },
-        { key: 'Secando', short: 'Secando', cls: 'secando', color: 'var(--status-secando)', icon: '💨' },
-        { key: 'Pronto para entrega', short: 'Pronto', cls: 'pronto', color: 'var(--status-pronto)', icon: '✨' },
-        { key: 'Entregue', short: 'Entregue', cls: 'entregue', color: 'var(--status-entregue)', icon: '📦' }
+        { key: 'Aguardando pagamento', short: 'Aguardando', cls: 'aguardando', color: 'var(--status-aguardando)', icon: ICONS.clock },
+        { key: 'Pagamento realizado', short: 'Pago', cls: 'pago', color: 'var(--status-pago)', icon: ICONS.creditCardSm },
+        { key: 'Lavando', short: 'Lavando', cls: 'lavando', color: 'var(--status-lavando)', icon: ICONS.droplets },
+        { key: 'Secando', short: 'Secando', cls: 'secando', color: 'var(--status-secando)', icon: ICONS.wind },
+        { key: 'Pronto para entrega', short: 'Pronto', cls: 'pronto', color: 'var(--status-pronto)', icon: ICONS.checkCircle },
+        { key: 'Entregue', short: 'Entregue', cls: 'entregue', color: 'var(--status-entregue)', icon: ICONS.pkg }
     ];
 
     const MONTH_NAMES = [
@@ -653,10 +675,10 @@
         renderStatusChips() {
             const wrap = document.getElementById('m-status-chips');
             if (!wrap) return;
-            const chips = [{ key: '', label: 'Todos', icon: '👟' }, ...STAGES.map(s => ({ key: s.key, label: s.short, icon: s.icon }))];
+            const chips = [{ key: '', label: 'Todos', icon: ICONS.grid }, ...STAGES.map(s => ({ key: s.key, label: s.short, icon: s.icon }))];
             wrap.innerHTML = chips.map(ch => `
                 <button type="button" role="tab" aria-selected="${this.filters.orderStatus === ch.key}" class="m-chip ${this.filters.orderStatus === ch.key ? 'active' : ''}" data-status="${ch.key}">
-                    <span aria-hidden="true">${ch.icon}</span>
+                    <span class="m-inline-icon" aria-hidden="true">${ch.icon}</span>
                     <span>${ch.label}</span>
                 </button>
             `).join('');
@@ -720,13 +742,15 @@
                                 <h2 class="m-order-client">${global.MobileUtils.escapeHtml(o.client_name)}</h2>
                             </div>
                             <span class="m-pay-badge ${o.payment_status === 'Pago' ? 'm-pay-pago' : 'm-pay-pendente'}">
-                                ${o.payment_status === 'Pago' ? '✓ Pago' : '⏳ Pendente'}
+                                ${o.payment_status === 'Pago'
+                                    ? `<span class="m-inline-icon" aria-hidden="true">${ICONS.check}</span><span>Pago</span>`
+                                    : `<span class="m-inline-icon" aria-hidden="true">${ICONS.clock}</span><span>Pendente</span>`}
                             </span>
                         </div>
                         <p class="m-order-items">${sneakers}</p>
                         <div class="m-order-meta">
                             <span class="m-status-badge m-status-${st.cls}">
-                                <span aria-hidden="true">${st.icon}</span>
+                                <span class="m-inline-icon" aria-hidden="true">${st.icon}</span>
                                 <span>${st.key}</span>
                             </span>
                             <span class="m-order-price sensitive-value">${global.MobileUtils.formatCurrency(o.total_price)}</span>
@@ -960,25 +984,25 @@
                 <div class="m-menu-list">
                     <button type="button" class="m-menu-item" id="m-more-theme">
                         <span>Alternar Tema (${isDark ? 'Escuro' : 'Claro'})</span>
-                        <span>${isDark ? '☀️' : '🌙'}</span>
+                        <span class="m-menu-icon" aria-hidden="true">${isDark ? ICONS.sun : ICONS.moon}</span>
                     </button>
                     <button type="button" class="m-menu-item" id="m-more-services">
                         <span>Gerenciar Serviços &amp; Preços</span>
-                        <span>🏷️</span>
+                        <span class="m-menu-icon" aria-hidden="true">${ICONS.tag}</span>
                     </button>
                     <button type="button" class="m-menu-item" id="m-more-profile">
                         <span>Perfil &amp; Chave PIX</span>
-                        <span>👤</span>
+                        <span class="m-menu-icon" aria-hidden="true">${ICONS.user}</span>
                     </button>
                     ${isAdmin ? `
                         <button type="button" class="m-menu-item" id="m-more-admin">
                             <span>Admin Geral</span>
-                            <span>🛡️</span>
+                            <span class="m-menu-icon" aria-hidden="true">${ICONS.shield}</span>
                         </button>
                     ` : ''}
-                    <button type="button" class="m-menu-item" id="m-more-logout" style="color: var(--danger);">
+                    <button type="button" class="m-menu-item m-menu-danger" id="m-more-logout">
                         <span>Sair da conta</span>
-                        <span>🚪</span>
+                        <span class="m-menu-icon" aria-hidden="true">${ICONS.logout}</span>
                     </button>
                 </div>
             `);
@@ -1113,25 +1137,25 @@
                 <div class="m-menu-list">
                     <button type="button" class="m-menu-item" id="m-ord-wa">
                         <span>Notificar WhatsApp &amp; PIX</span>
-                        <span>💬</span>
+                        <span class="m-menu-icon" aria-hidden="true">${ICONS.message}</span>
                     </button>
                     <button type="button" class="m-menu-item" id="m-ord-audit">
                         <span>Editar Pedido &amp; Datas</span>
-                        <span>✏️</span>
+                        <span class="m-menu-icon" aria-hidden="true">${ICONS.edit}</span>
                     </button>
                     ${prevStage ? `
                         <button type="button" class="m-menu-item" id="m-ord-retreat">
                             <span>Voltar para ${prevStage.short}</span>
-                            <span>↩️</span>
+                            <span class="m-menu-icon" aria-hidden="true">${ICONS.arrowLeft}</span>
                         </button>
                     ` : ''}
                     <button type="button" class="m-menu-item" id="m-ord-toggle-pay">
                         <span>Marcar como ${order.payment_status === 'Pago' ? 'Pendente' : 'Pago'}</span>
-                        <span>💳</span>
+                        <span class="m-menu-icon" aria-hidden="true">${ICONS.creditCard}</span>
                     </button>
-                    <button type="button" class="m-menu-item" id="m-ord-del" style="color: var(--danger);">
+                    <button type="button" class="m-menu-item m-menu-danger" id="m-ord-del">
                         <span>Excluir Pedido</span>
-                        <span>🗑️</span>
+                        <span class="m-menu-icon" aria-hidden="true">${ICONS.trash}</span>
                     </button>
                 </div>
             `);
